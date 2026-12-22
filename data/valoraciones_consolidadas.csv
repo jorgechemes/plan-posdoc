@@ -1,0 +1,19 @@
+﻿id,proyecto,periodo,origen,forma_institucional,PAR,GOB,COM,JUS,CAP,VIA,ARR,SUP,MER,INS,TEC,DIS,IEC,ITC,BCC
+P2016,PRIER Armstrong,2016,suministrado_preliminar,,2.4,3.2,2.2,2.2,4.6,4.4,3.4,4,1.8,2.2,2.2,2.2,3.3,2.1,1.2
+P2026,PRIER Armstrong,2026,suministrado_preliminar,,1.4,1.6,1.8,1,3.2,3.4,1.6,3.8,1.8,3.4,3.4,4,2.225,3.15,-0.925
+S01,Escenario A,,simulado,cooperativa de servicios existente,4.3,4.5,4.1,4.0,4.4,4.2,4.0,4.3,1.5,2.0,1.8,2.0,4.225,1.825,2.400
+S02,Solar barrial,,simulado,cooperativa ad hoc,4.8,4.8,4.6,4.6,4.4,4.6,4.8,4.6,1.2,1.4,1.4,1.2,4.65,1.3,3.35
+S03,Energía municipal,,simulado,público/municipal,4,4.2,3.6,2.2,4,4.2,3.4,4.2,2,2.8,2.6,2,3.725,2.35,1.375
+S04,Alianza local,,simulado,mixto,2.8,3.2,2.8,3.2,3,3.4,2.8,2.8,2.8,3.4,3.2,2.6,3.0,3.0,0.0
+S05,Escenario B,,simulado,mixto,3.8,4.1,3.5,2.6,4.4,4.1,3.4,3.9,4.2,3.6,4.6,3.0,3.725,3.85,-0.125
+S06,Fondo solar público,,simulado,público/municipal,4.2,3.6,4.4,4.4,4.8,4.8,4.2,4.8,3.6,4.6,4.4,4.0,4.4,4.15,0.25
+S07,Red cooperativa,,simulado,cooperativa de servicios existente,3.2,2.8,3.2,2.8,3.6,4.2,2.8,3.2,2.8,3.6,4.0,3.0,3.225,3.35,-0.125
+S08,Asociación solar,,simulado,asociación civil/vecinal,4.0,3.4,2.2,2.8,2.8,3.0,3.4,2.8,4.0,3.8,4.6,4.2,3.05,4.15,-1.10
+S09,Consorcio productivo,,simulado,Privado,1.2,1.4,1.2,1,2,3.4,1.2,1.4,5.0,4.2,4.6,4.4,1.6,4.55,-2.95
+S10,Cooperativa delegada,,simulado,cooperativa de servicios existente,1.8,2.2,2.2,1.8,3.4,3.6,2.2,2.2,3.2,4.2,4.4,3.4,2.425,3.8,-1.375
+S11,Convenio territorial,,simulado,mixto,2.8,2.6,2.8,2.6,3.0,3.4,2.8,2.8,2.6,3.6,3.4,3.2,2.85,3.2,-0.35
+S12,Programa municipal piloto,,simulado,público/municipal,1.8,1.6,1.6,1.8,2.6,3.0,2.0,2.2,2.0,4.2,3.6,3.6,2.075,3.35,-1.275
+S13,Red vecinal inicial,,simulado,asociación civil/vecinal,2.6,2.2,1.6,1.8,1.4,1.2,2.4,2.0,1.4,1.4,1.8,1.6,1.9,1.55,0.35
+S14,Cooperativa en formación,,simulado,cooperativa ad hoc,2.8,2.6,2.4,2.2,2.2,2.0,2.6,2.4,2.0,2.4,2.6,2.0,2.4,2.25,0.15
+S15,Autoconsumo compartido,,simulado,Privado,2.6,2.8,2.8,2.6,3.2,3.6,2.4,2.8,3.0,2.6,3.2,2.6,2.85,2.85,0.00
+S16,Microred asociativa,,simulado,asociación civil/vecinal,3.2,3.0,2.6,2.6,2.0,2.0,3.2,2.8,1.2,1.4,2.0,1.4,2.675,1.5,1.175
