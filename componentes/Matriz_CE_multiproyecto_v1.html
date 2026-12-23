@@ -1,0 +1,1077 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matriz de posicionamiento socio-técnico · Multiproyecto</title>
+<style>
+:root{--ink:#233b32;--muted:#52675b;--green:#2b654b;--border:#c4d1c6;--paper:#fff;--bg:#f4f6f3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,Helvetica,sans-serif}main{max-width:1440px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.tabs,.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font-size:16px;padding:12px 14px}.tabs button[aria-selected=true]{border-color:var(--green);font-weight:bold;background:#e1eee3}.tools{background:#fff;border:1px solid var(--border);padding:12px;margin-bottom:10px}.tools label{display:flex;align-items:center;gap:7px;font-size:13px;flex-wrap:wrap}button,select{font:inherit;color:var(--ink);padding:8px 11px;border:1px solid #a8b9ad;border-radius:4px;background:white;cursor:pointer}button:hover,button:focus-visible,select:focus-visible{background:#e1eee3;outline:2px solid #779a80;outline-offset:1px}button.primary{background:var(--green);color:white;border-color:var(--green)}.chartscroll{overflow-x:auto;background:white;border:1px solid var(--border)}svg.graph{display:block;width:100%;height:auto;min-width:940px;background:#fff}svg [data-case]{cursor:pointer}svg [data-case]:focus{outline:none}svg [data-case]:focus [data-halo]{opacity:1}.detail{background:white;border-top:3px solid var(--green);padding:16px;margin-top:10px}.detail h2{font-size:21px;margin:0 0 6px}.detail p{margin:6px 0;line-height:1.45}.detail .indices{display:flex;gap:20px;flex-wrap:wrap;margin:10px 0}.metric{font-size:13px;color:var(--muted)}.metric strong{display:block;font-size:24px;color:var(--ink)}.note{font-size:13px;color:var(--muted);line-height:1.45}.pane[hidden]{display:none}.heatwrap{overflow:auto;max-height:unset;background:#fff;border:1px solid var(--border)}table{border-collapse:separate;border-spacing:0;min-width:1250px;width:100%;font-size:13px}th,td{padding:10px 8px;text-align:center;border-right:1px solid white;border-bottom:1px solid white}th{background:#edf0ed;font-weight:700;position:sticky;top:0;z-index:2}th[scope=col]{cursor:pointer}th[scope=col]:hover{background:#dcece0}td:first-child,th:first-child{text-align:left;min-width:205px;position:sticky;left:0;z-index:1;background:#f4f6f3}tbody tr{cursor:pointer}tbody tr:hover td:first-child,tbody tr.selected td:first-child{box-shadow:inset 4px 0 #2b654b;background:#dcece0}td.val{font-weight:700;font-size:15px;white-space:nowrap}.legendScale{display:flex;gap:20px;flex-wrap:wrap;margin:12px 0}.scaleItem{width:260px;font-size:13px}.grad{height:12px;margin:5px 0;border:1px solid #bac8be}.ends{display:flex;justify-content:space-between}.glossary{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;font-size:13px}.alert{color:#a83f40;font-weight:bold}.small{font-size:12px;color:var(--muted)}.tabhead{padding:18px;background:white;border-bottom:1px solid var(--border)}.tabhead h1{font-size:27px;margin:0 0 8px}.tabhead p{margin:0;color:var(--muted)}.profiletools select{max-width:380px}.profiletools{margin-top:8px}.status{font-weight:700;font-size:13px;color:#52675b}.tag{font-size:12px;letter-spacing:.4px;color:#52675b}.footer{padding:12px 4px}.casebutton{background:none;border:0;padding:0;text-align:left;font-weight:bold}.casebutton:hover{text-decoration:underline}.sortarrow{color:#2b654b}#profilesSvg{min-width:950px}.profile-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style></head><body><main>
+<div class="top"><nav class="tabs" aria-label="Visualización"><button data-tab="matrix" aria-selected="true">Matriz</button><button data-tab="heat" aria-selected="false">Heatmap</button><button data-tab="profiles" aria-selected="false">Perfiles doughnut</button></nav><span class="status">DEMOSTRACIÓN · CASOS SIMULADOS</span></div>
+<section id="matrix" class="pane">
+<div class="tools"><label>Forma institucional <select id="formFilter"><option value="all">Todas</option></select></label><label>Cuadrante <select id="zoneFilter"><option value="all">Todos</option></select></label><label><input id="horizon" type="checkbox" checked> Horizonte visual</label><button id="resetFilters">Restablecer</button><span style="flex:1"></span><button id="exportSvg">Exportar SVG</button><button id="exportPng">Exportar PNG</button></div>
+<div class="chartscroll"><svg id="matrixSvg" class="graph" xmlns="http://www.w3.org/2000/svg" width="1360" height="960" viewBox="0 0 1360 960" role="group" aria-label="Matriz de posicionamiento de casos simulados"></svg></div>
+<div class="detail" id="caseDetail" aria-live="polite"></div>
+</section>
+<section id="heat" class="pane" hidden><div class="tabhead"><h1>Heatmap comparativo</h1><p>Los mismos casos simulados de la matriz. Ordená por cualquier indicador o seleccioná una fila.</p></div>
+<div class="tools"><label>Alcance <select id="heatScope"><option value="all">Todos los casos</option><option value="filtered">Filtros de la matriz</option></select></label><button id="heatReset">Orden original</button><span style="flex:1"></span><button id="downloadData">Exportar datos JSON</button></div>
+<div class="heatwrap"><table id="heatTable"></table></div><div id="heatLegend" class="detail"></div></section>
+<section id="profiles" class="pane" hidden><div class="tabhead"><h1>Comparación de perfiles doughnut</h1><p>Geometría y referencias del doughnut aprobado. Seleccioná dos casos para contrastar déficits y excesos.</p></div><div class="tools profiletools"><label>Perfil 1 <select id="profileA"></select></label><label>Perfil 2 <select id="profileB"></select></label><span style="flex:1"></span><button id="profileExport">Exportar PNG</button></div><div class="chartscroll"><svg id="profilesSvg" class="graph" xmlns="http://www.w3.org/2000/svg" width="2240" height="1080" viewBox="0 0 2240 1080" role="group" aria-label="Comparación de perfiles simulados"></svg></div><div id="profileDetail" class="detail" aria-live="polite">Seleccioná un sector para consultar la dimensión y sus valores.</div></section>
+<div class="footer note">Prototipo para aprobación. Los 16 registros son simulaciones con puntajes consolidados ficticios, sin evidencia empírica. Los casos PRIER y los desarrollos previos se conservan por separado. La clasificación por agregados no certifica robustez; las alertas se evalúan por dimensión.</div></main>
+<script>
+const demo={
+  "version": "1.0-demostrativa",
+  "estado": "propuesta para aprobación; no empírico",
+  "fuente_metodologica": "Sistema_indicadores_CE_v1.json",
+  "nota": "No son evaluaciones de proyectos reales ni contienen evidencia empírica. Los puntajes consolidados de simulación no intervienen en los registros PRIER. Formas institucionales contextuales, no puntúan.",
+  "common": [
+    {
+      "code": "PAR",
+      "label": [
+        "Participación",
+        "y agencia"
+      ]
+    },
+    {
+      "code": "GOB",
+      "label": [
+        "Gobernanza",
+        "y transparencia"
+      ]
+    },
+    {
+      "code": "COM",
+      "label": [
+        "Común y control",
+        "socio-técnico"
+      ]
+    },
+    {
+      "code": "JUS",
+      "label": [
+        "Justicia",
+        "e inclusión"
+      ]
+    },
+    {
+      "code": "CAP",
+      "label": [
+        "Capacidades",
+        "locales"
+      ]
+    },
+    {
+      "code": "VIA",
+      "label": [
+        "Viabilidad técnica",
+        "y económica"
+      ]
+    },
+    {
+      "code": "ARR",
+      "label": [
+        "Arraigo",
+        "ecosocial"
+      ]
+    },
+    {
+      "code": "SUP",
+      "label": [
+        "Soporte institucional",
+        "y autonomía"
+      ]
+    }
+  ],
+  "capture": [
+    {
+      "code": "INS",
+      "label": [
+        "Captura institucional-",
+        "burocrática"
+      ],
+      "a": -45
+    },
+    {
+      "code": "TEC",
+      "label": [
+        "Captura tecnocrática-",
+        "dependiente"
+      ],
+      "a": 45
+    },
+    {
+      "code": "DIS",
+      "label": [
+        "Captura discursiva-",
+        "territorial"
+      ],
+      "a": 135
+    },
+    {
+      "code": "MER",
+      "label": [
+        "Captura mercantil-",
+        "financiera"
+      ],
+      "a": 225
+    }
+  ],
+  "orden_captura": [
+    "MER",
+    "INS",
+    "TEC",
+    "DIS"
+  ],
+  "thresholds": {
+    "PAR": 3,
+    "GOB": 3,
+    "COM": 3,
+    "JUS": 3,
+    "CAP": 3,
+    "VIA": 3,
+    "ARR": 3,
+    "SUP": 3,
+    "INS": 3,
+    "TEC": 3,
+    "DIS": 3,
+    "MER": 3
+  },
+  "formas": [
+    "Privado",
+    "público/municipal",
+    "cooperativa de servicios existente",
+    "cooperativa ad hoc",
+    "asociación civil/vecinal",
+    "mixto"
+  ],
+  "zonas": [
+    {
+      "id": "base_alcanzada_captura_contenida",
+      "etiqueta_grafica": [
+        "Base alcanzada",
+        "Captura contenida"
+      ],
+      "zona_fuente": "Derecha y abajo",
+      "interpretacion_fuente": "Comunidad energética robusta o proyecto con alto desempeño común y riesgos controlados.",
+      "predicado": {
+        "operador": "and",
+        "condiciones": [
+          {
+            "variable": "IEC",
+            "operador": "gte",
+            "valor": 3
+          },
+          {
+            "variable": "ITC",
+            "operador": "lte",
+            "valor": 3
+          }
+        ]
+      },
+      "color_punto": "#2b654b",
+      "color_fondo": "#e1eee3",
+      "fuente": {
+        "tabla_ordinal": 48,
+        "fila_datos": 1
+      }
+    },
+    {
+      "id": "base_alcanzada_captura_sobre_techo",
+      "etiqueta_grafica": [
+        "Base alcanzada",
+        "Captura sobre el techo"
+      ],
+      "zona_fuente": "Derecha y arriba",
+      "interpretacion_fuente": "Proyecto con capacidades o institucionalidad relevantes, pero tensionado por captura corporativo-financiera, gerencial, tecnocrática o discursiva.",
+      "predicado": {
+        "operador": "and",
+        "condiciones": [
+          {
+            "variable": "IEC",
+            "operador": "gte",
+            "valor": 3
+          },
+          {
+            "variable": "ITC",
+            "operador": "gt",
+            "valor": 3
+          }
+        ]
+      },
+      "color_punto": "#a6531e",
+      "color_fondo": "#f9ecdc",
+      "fuente": {
+        "tabla_ordinal": 48,
+        "fila_datos": 2
+      }
+    },
+    {
+      "id": "bajo_comun_captura_contenida",
+      "etiqueta_grafica": [
+        "Bajo común",
+        "Captura contenida"
+      ],
+      "zona_fuente": "Izquierda y abajo",
+      "interpretacion_fuente": "Proyecto incipiente o débil, pero no necesariamente capturado. Requiere fortalecimiento socio-técnico e institucional.",
+      "predicado": {
+        "operador": "and",
+        "condiciones": [
+          {
+            "variable": "IEC",
+            "operador": "lt",
+            "valor": 3
+          },
+          {
+            "variable": "ITC",
+            "operador": "lte",
+            "valor": 3
+          }
+        ]
+      },
+      "color_punto": "#66766d",
+      "color_fondo": "#edf0ed",
+      "fuente": {
+        "tabla_ordinal": 48,
+        "fila_datos": 3
+      }
+    },
+    {
+      "id": "bajo_comun_captura_sobre_techo",
+      "etiqueta_grafica": [
+        "Bajo común",
+        "Captura sobre el techo"
+      ],
+      "zona_fuente": "Izquierda y arriba",
+      "interpretacion_fuente": "Proyecto críticamente problemático: bajo común energético y alto riesgo de captura de transición corporativa.",
+      "predicado": {
+        "operador": "and",
+        "condiciones": [
+          {
+            "variable": "IEC",
+            "operador": "lt",
+            "valor": 3
+          },
+          {
+            "variable": "ITC",
+            "operador": "gt",
+            "valor": 3
+          }
+        ]
+      },
+      "color_punto": "#a83f40",
+      "color_fondo": "#f4e3e0",
+      "fuente": {
+        "tabla_ordinal": 48,
+        "fila_datos": 4
+      }
+    }
+  ],
+  "casos": [
+    {
+      "id": "S01",
+      "name": "Escenario A",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "cooperativa de servicios existente",
+      "forma_id": 2,
+      "descripcion": "Cooperativa de distribución con reglas de acceso e incidencia comunitaria; capacidades y operación consolidadas.",
+      "common": [
+        4.3,
+        4.5,
+        4.1,
+        4.0,
+        4.4,
+        4.2,
+        4.0,
+        4.3
+      ],
+      "capture": {
+        "MER": 1.5,
+        "INS": 2.0,
+        "TEC": 1.8,
+        "DIS": 2.0
+      },
+      "indices": {
+        "IEC": 4.225,
+        "ITC": 1.825,
+        "BCC": 2.4
+      },
+      "zona": "base_alcanzada_captura_contenida",
+      "alertas": [],
+      "alerta_configuracion": false,
+      "procedencia": "Puntajes del escenario preexistente, forma institucional y descripción propuestas para esta demostración."
+    },
+    {
+      "id": "S02",
+      "name": "Solar barrial",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "cooperativa ad hoc",
+      "forma_id": 3,
+      "descripcion": "Cooperativa creada para compartir generación, decisiones, excedentes y datos; acceso inclusivo y dependencia externa reducida.",
+      "common": [
+        4.8,
+        4.8,
+        4.6,
+        4.6,
+        4.4,
+        4.6,
+        4.8,
+        4.6
+      ],
+      "capture": {
+        "MER": 1.2,
+        "INS": 1.4,
+        "TEC": 1.4,
+        "DIS": 1.2
+      },
+      "indices": {
+        "IEC": 4.65,
+        "ITC": 1.3,
+        "BCC": 3.35
+      },
+      "zona": "base_alcanzada_captura_contenida",
+      "alertas": [],
+      "alerta_configuracion": false,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S03",
+      "name": "Energía municipal",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "público/municipal",
+      "forma_id": 1,
+      "descripcion": "Gestión pública con control ciudadano y buena operación, pero barreras económicas para hogares vulnerables.",
+      "common": [
+        4,
+        4.2,
+        3.6,
+        2.2,
+        4,
+        4.2,
+        3.4,
+        4.2
+      ],
+      "capture": {
+        "MER": 2,
+        "INS": 2.8,
+        "TEC": 2.6,
+        "DIS": 2
+      },
+      "indices": {
+        "IEC": 3.725,
+        "ITC": 2.35,
+        "BCC": 1.375
+      },
+      "zona": "base_alcanzada_captura_contenida",
+      "alertas": [
+        "JUS"
+      ],
+      "alerta_configuracion": false,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S04",
+      "name": "Alianza local",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "mixto",
+      "forma_id": 5,
+      "descripcion": "Acuerdo entre organizaciones y municipio; mecanismos parciales de decisión y tensiones de dependencia. Caso sobre ambos umbrales.",
+      "common": [
+        2.8,
+        3.2,
+        2.8,
+        3.2,
+        3,
+        3.4,
+        2.8,
+        2.8
+      ],
+      "capture": {
+        "MER": 2.8,
+        "INS": 3.4,
+        "TEC": 3.2,
+        "DIS": 2.6
+      },
+      "indices": {
+        "IEC": 3.0,
+        "ITC": 3.0,
+        "BCC": 0.0
+      },
+      "zona": "base_alcanzada_captura_contenida",
+      "alertas": [],
+      "alerta_configuracion": false,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S05",
+      "name": "Escenario B",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "mixto",
+      "forma_id": 5,
+      "descripcion": "Alianza con capacidades técnicas consolidadas, inclusión parcial y fuerte dependencia contractual y tecnológica.",
+      "common": [
+        3.8,
+        4.1,
+        3.5,
+        2.6,
+        4.4,
+        4.1,
+        3.4,
+        3.9
+      ],
+      "capture": {
+        "MER": 4.2,
+        "INS": 3.6,
+        "TEC": 4.6,
+        "DIS": 3.0
+      },
+      "indices": {
+        "IEC": 3.725,
+        "ITC": 3.85,
+        "BCC": -0.125
+      },
+      "zona": "base_alcanzada_captura_sobre_techo",
+      "alertas": [
+        "MER",
+        "TEC"
+      ],
+      "alerta_configuracion": false,
+      "procedencia": "Puntajes del escenario preexistente, forma institucional y descripción propuestas para esta demostración."
+    },
+    {
+      "id": "S06",
+      "name": "Fondo solar público",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "público/municipal",
+      "forma_id": 1,
+      "descripcion": "Infraestructura consolidada y acceso social extendido, con decisiones centralizadas, dependencia de proveedores y uso discursivo del proyecto.",
+      "common": [
+        4.2,
+        3.6,
+        4.4,
+        4.4,
+        4.8,
+        4.8,
+        4.2,
+        4.8
+      ],
+      "capture": {
+        "MER": 3.6,
+        "INS": 4.6,
+        "TEC": 4.4,
+        "DIS": 4.0
+      },
+      "indices": {
+        "IEC": 4.4,
+        "ITC": 4.15,
+        "BCC": 0.25
+      },
+      "zona": "base_alcanzada_captura_sobre_techo",
+      "alertas": [
+        "INS",
+        "TEC"
+      ],
+      "alerta_configuracion": false,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S07",
+      "name": "Red cooperativa",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "cooperativa de servicios existente",
+      "forma_id": 2,
+      "descripcion": "Cooperativa con beneficios compartidos parciales y buena operación; gobernanza débil y asistencia técnica condicionada.",
+      "common": [
+        3.2,
+        2.8,
+        3.2,
+        2.8,
+        3.6,
+        4.2,
+        2.8,
+        3.2
+      ],
+      "capture": {
+        "MER": 2.8,
+        "INS": 3.6,
+        "TEC": 4.0,
+        "DIS": 3.0
+      },
+      "indices": {
+        "IEC": 3.225,
+        "ITC": 3.35,
+        "BCC": -0.125
+      },
+      "zona": "base_alcanzada_captura_sobre_techo",
+      "alertas": [],
+      "alerta_configuracion": false,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S08",
+      "name": "Asociación solar",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "asociación civil/vecinal",
+      "forma_id": 4,
+      "descripcion": "Grupo territorial con participación efectiva pero control de activos y tecnología desplazado hacia terceros; inclusión todavía parcial.",
+      "common": [
+        4.0,
+        3.4,
+        2.2,
+        2.8,
+        2.8,
+        3.0,
+        3.4,
+        2.8
+      ],
+      "capture": {
+        "MER": 4.0,
+        "INS": 3.8,
+        "TEC": 4.6,
+        "DIS": 4.2
+      },
+      "indices": {
+        "IEC": 3.05,
+        "ITC": 4.15,
+        "BCC": -1.1
+      },
+      "zona": "base_alcanzada_captura_sobre_techo",
+      "alertas": [
+        "COM",
+        "TEC",
+        "DIS"
+      ],
+      "alerta_configuracion": false,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S09",
+      "name": "Consorcio productivo",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "Privado",
+      "forma_id": 0,
+      "descripcion": "Inversión concentrada con beneficios reservados a aportantes; contratos y tecnología controlados externamente.",
+      "common": [
+        1.2,
+        1.4,
+        1.2,
+        1,
+        2,
+        3.4,
+        1.2,
+        1.4
+      ],
+      "capture": {
+        "MER": 5.0,
+        "INS": 4.2,
+        "TEC": 4.6,
+        "DIS": 4.4
+      },
+      "indices": {
+        "IEC": 1.6,
+        "ITC": 4.55,
+        "BCC": -2.95
+      },
+      "zona": "bajo_comun_captura_sobre_techo",
+      "alertas": [
+        "PAR",
+        "COM",
+        "JUS",
+        "MER",
+        "INS",
+        "TEC",
+        "DIS"
+      ],
+      "alerta_configuracion": true,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S10",
+      "name": "Cooperativa delegada",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "cooperativa de servicios existente",
+      "forma_id": 2,
+      "descripcion": "Activos cooperativos con decisión concentrada, baja incidencia de asociados y dependencia técnica.",
+      "common": [
+        1.8,
+        2.2,
+        2.2,
+        1.8,
+        3.4,
+        3.6,
+        2.2,
+        2.2
+      ],
+      "capture": {
+        "MER": 3.2,
+        "INS": 4.2,
+        "TEC": 4.4,
+        "DIS": 3.4
+      },
+      "indices": {
+        "IEC": 2.425,
+        "ITC": 3.8,
+        "BCC": -1.375
+      },
+      "zona": "bajo_comun_captura_sobre_techo",
+      "alertas": [
+        "PAR",
+        "COM",
+        "JUS",
+        "INS",
+        "TEC"
+      ],
+      "alerta_configuracion": true,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S11",
+      "name": "Convenio territorial",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "mixto",
+      "forma_id": 5,
+      "descripcion": "Beneficios parciales y asistencia externa; participación intermitente y concentración del seguimiento en el actor impulsor.",
+      "common": [
+        2.8,
+        2.6,
+        2.8,
+        2.6,
+        3.0,
+        3.4,
+        2.8,
+        2.8
+      ],
+      "capture": {
+        "MER": 2.6,
+        "INS": 3.6,
+        "TEC": 3.4,
+        "DIS": 3.2
+      },
+      "indices": {
+        "IEC": 2.85,
+        "ITC": 3.2,
+        "BCC": -0.35
+      },
+      "zona": "bajo_comun_captura_sobre_techo",
+      "alertas": [],
+      "alerta_configuracion": true,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S12",
+      "name": "Programa municipal piloto",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "público/municipal",
+      "forma_id": 1,
+      "descripcion": "Piloto definido administrativamente con consulta limitada, implementación acotada y representación comunitaria débil.",
+      "common": [
+        1.8,
+        1.6,
+        1.6,
+        1.8,
+        2.6,
+        3.0,
+        2.0,
+        2.2
+      ],
+      "capture": {
+        "MER": 2.0,
+        "INS": 4.2,
+        "TEC": 3.6,
+        "DIS": 3.6
+      },
+      "indices": {
+        "IEC": 2.075,
+        "ITC": 3.35,
+        "BCC": -1.275
+      },
+      "zona": "bajo_comun_captura_sobre_techo",
+      "alertas": [
+        "PAR",
+        "COM",
+        "JUS",
+        "INS"
+      ],
+      "alerta_configuracion": true,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S13",
+      "name": "Red vecinal inicial",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "asociación civil/vecinal",
+      "forma_id": 4,
+      "descripcion": "Organización barrial autónoma en etapa de diseño; recursos escasos, reglas de reparto incipientes y bajo riesgo de apropiación.",
+      "common": [
+        2.6,
+        2.2,
+        1.6,
+        1.8,
+        1.4,
+        1.2,
+        2.4,
+        2.0
+      ],
+      "capture": {
+        "MER": 1.4,
+        "INS": 1.4,
+        "TEC": 1.8,
+        "DIS": 1.6
+      },
+      "indices": {
+        "IEC": 1.9,
+        "ITC": 1.55,
+        "BCC": 0.35
+      },
+      "zona": "bajo_comun_captura_contenida",
+      "alertas": [
+        "COM",
+        "JUS",
+        "VIA"
+      ],
+      "alerta_configuracion": false,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S14",
+      "name": "Cooperativa en formación",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "cooperativa ad hoc",
+      "forma_id": 3,
+      "descripcion": "Acuerdos fundacionales y reparto en discusión; todavía faltan operación, financiamiento y capacidades propias.",
+      "common": [
+        2.8,
+        2.6,
+        2.4,
+        2.2,
+        2.2,
+        2.0,
+        2.6,
+        2.4
+      ],
+      "capture": {
+        "MER": 2.0,
+        "INS": 2.4,
+        "TEC": 2.6,
+        "DIS": 2.0
+      },
+      "indices": {
+        "IEC": 2.4,
+        "ITC": 2.25,
+        "BCC": 0.15
+      },
+      "zona": "bajo_comun_captura_contenida",
+      "alertas": [
+        "COM",
+        "JUS",
+        "VIA"
+      ],
+      "alerta_configuracion": false,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S15",
+      "name": "Autoconsumo compartido",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "Privado",
+      "forma_id": 0,
+      "descripcion": "Iniciativa privada de pequeña escala con acuerdos de reparto parciales y dependencias moderadas, sin control colectivo consolidado.",
+      "common": [
+        2.6,
+        2.8,
+        2.8,
+        2.6,
+        3.2,
+        3.6,
+        2.4,
+        2.8
+      ],
+      "capture": {
+        "MER": 3.0,
+        "INS": 2.6,
+        "TEC": 3.2,
+        "DIS": 2.6
+      },
+      "indices": {
+        "IEC": 2.85,
+        "ITC": 2.85,
+        "BCC": 0.0
+      },
+      "zona": "bajo_comun_captura_contenida",
+      "alertas": [],
+      "alerta_configuracion": false,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    },
+    {
+      "id": "S16",
+      "name": "Microred asociativa",
+      "origen": "simulado",
+      "estado_validacion": "pendiente",
+      "forma_institucional": "asociación civil/vecinal",
+      "forma_id": 4,
+      "descripcion": "Organización territorial con legitimidad y autonomía relativa; acceso, capacidades y viabilidad aún en consolidación.",
+      "common": [
+        3.2,
+        3.0,
+        2.6,
+        2.6,
+        2.0,
+        2.0,
+        3.2,
+        2.8
+      ],
+      "capture": {
+        "MER": 1.2,
+        "INS": 1.4,
+        "TEC": 2.0,
+        "DIS": 1.4
+      },
+      "indices": {
+        "IEC": 2.675,
+        "ITC": 1.5,
+        "BCC": 1.175
+      },
+      "zona": "bajo_comun_captura_contenida",
+      "alertas": [
+        "VIA"
+      ],
+      "alerta_configuracion": false,
+      "procedencia": "Puntajes consolidados ficticios asignados para la demostración."
+    }
+  ]
+};
+const cases=demo.casos, byId=Object.fromEntries(cases.map(p=>[p.id,p])), commonCodes=demo.common.map(d=>d.code), capCodes=demo.orden_captura;
+const P={ink:"#233b32",muted:"#52675b",green:"#2b654b",red:"#a83f40",orange:"#a6531e",neutral:"#66766d",qGreen:"#e1eee3",qOrange:"#f9ecdc",qRed:"#f4e3e0",qGray:"#edf0ed",grid:"#c6d2c9",axis:"#53685c"};
+const zones=demo.zonas, zoneIndex=p=>zones.findIndex(z=>z.id===p.zona), getZone=p=>zones[zoneIndex(p)], vals=p=>({...Object.fromEntries(commonCodes.map((c,i)=>[c,p.common[i]])),...p.capture,...p.indices});
+const fmt=(n,d=1)=>((Math.round((Math.abs(n)+1e-10)*10**d)/10**d).toFixed(d)).replace(".",",");
+const fs=(n,d=1)=> (n<0?"−":n>0?"+":"")+fmt(n,d);
+const exact=n=>n.toLocaleString("es-AR",{maximumFractionDigits:4,minimumFractionDigits:1,useGrouping:false});
+const E=(id)=>document.getElementById(id), svg=E("matrixSvg"), NS="http://www.w3.org/2000/svg";
+function el(tag,attrs={},parent=svg){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e}
+function t(x,y,s,attrs={},parent=svg){const e=el("text",{x,y,fill:P.ink,"font-family":"Arial, Helvetica, sans-serif","font-size":16,...attrs},parent);e.textContent=s;return e}
+function line(x1,y1,x2,y2,attrs={},parent=svg){return el("line",{x1,y1,x2,y2,stroke:P.grid,"stroke-width":1,...attrs},parent)}
+function rect(x,y,w,h,fill,attrs={},parent=svg){return el("rect",{x,y,width:w,height:h,fill,...attrs},parent)}
+function symbol(x,y,form,color,parent=svg,r=10){let a={fill:color,stroke:"#fff","stroke-width":1.9,"stroke-linejoin":"round"};if(form===0)return el("rect",{x:x-r*.8,y:y-r*.8,width:r*1.6,height:r*1.6,...a},parent);
+if(form===1)return el("path",{d:`M ${x} ${y-r*1.12} L ${x+r} ${y+r*.78} L ${x-r} ${y+r*.78} Z`,...a},parent);
+if(form===2)return el("circle",{cx:x,cy:y,r,...a},parent);
+if(form===3)return el("path",{d:`M ${x} ${y-r*1.22} L ${x+r*1.05} ${y} L ${x} ${y+r*1.22} L ${x-r*1.05} ${y} Z`,...a},parent);
+if(form===4)return el("polygon",{points:Array.from({length:6},(_,i)=>[x+r*Math.cos(i*Math.PI/3),y+r*Math.sin(i*Math.PI/3)].join(",")).join(" "),...a},parent);
+return el("path",{d:`M ${x-r*.38} ${y-r} H ${x+r*.38} V ${y-r*.38} H ${x+r} V ${y+r*.38} H ${x+r*.38} V ${y+r} H ${x-r*.38} V ${y+r*.38} H ${x-r} V ${y-r*.38} H ${x-r*.38} Z`,...a},parent)}
+let selected="S01", heatSort=null, heatDir=1;
+for(const [i,name] of demo.formas.entries())E("formFilter").add(new Option(name,String(i)));
+for(const [i,z] of zones.entries())E("zoneFilter").add(new Option(z.etiqueta_grafica.join(" · "),String(i)));
+for(const id of ["profileA","profileB"])for(const p of cases)E(id).add(new Option(p.id+" · "+p.name+" (simulado)",p.id));
+E("profileA").value="S01";E("profileB").value="S05";
+function visible(){return cases.filter(p=>(E("formFilter").value==="all"||p.forma_id===Number(E("formFilter").value))&&(E("zoneFilter").value==="all"||zoneIndex(p)===Number(E("zoneFilter").value)))}
+const plot={x:100,y:116,size:680}, X=v=>plot.x+(v-1)*plot.size/4,Y=v=>plot.y+(5-v)*plot.size/4;
+const offsets={S04:[16,18],S11:[-14,-14],S15:[-14,23],S07:[14,-15],S08:[16,-13],S02:[-15,-14],S03:[15,-12]};
+function renderMatrix(){
+const pts=visible();svg.replaceChildren();rect(0,0,1360,960,"#fff");
+t(35,43,"Matriz de posicionamiento socio-técnico",{"font-size":34,"font-weight":700});
+t(35,74,"Comparación de configuraciones del espacio común energético y captura de transición corporativa",{"font-size":18,fill:P.muted});
+t(1325,42,"CASOS SIMULADOS",{"font-size":13,"font-weight":700,"letter-spacing":1.3,"text-anchor":"end",fill:P.muted});
+t(1325,73,`${pts.length} de ${cases.length} proyectos`,{"font-size":16,"text-anchor":"end",fill:P.muted});
+line(35,91,1325,91,{stroke:"#b9c9bd"});
+let x0=X(1),x1=X(3),x2=X(5),y0=Y(5),y1=Y(3),y2=Y(1);
+rect(x0,y0,x1-x0,y1-y0,P.qRed);rect(x1,y0,x2-x1,y1-y0,P.qOrange);rect(x0,y1,x1-x0,y2-y1,P.qGray);rect(x1,y1,x2-x1,y2-y1,P.qGreen);
+if(E("horizon").checked){
+const defs=el("defs"),clip=el("clipPath",{id:"horizonClip"},defs);rect(x1,y1,x2-x1,y2-y1,"white",{},clip);
+const g=el("g",{"clip-path":"url(#horizonClip)","pointer-events":"none"});
+for(const r of [45,98,160,230,310])el("circle",{cx:x2,cy:y2,r,fill:"none",stroke:"#709b78","stroke-width":1.3,"stroke-opacity":.32},g);
+el("circle",{cx:x2,cy:y2,r:16,fill:"#95bf9e","fill-opacity":.65,stroke:"#709b78","stroke-width":1.5},g);
+t(x2-16,y2-20,"Horizonte (5; 1)",{"font-size":13,"font-weight":700,"text-anchor":"end",fill:P.green,stroke:P.qGreen,"stroke-width":4,"paint-order":"stroke"});
+}
+for(let n=1;n<=5;n++){if(n!==3)line(X(n),y0,X(n),y2);if(n!==3)line(x0,Y(n),x2,Y(n));}
+line(x1,y0,x1,y2,{stroke:"#718579","stroke-width":2,"stroke-dasharray":"7 5"});line(x0,y1,x2,y1,{stroke:"#718579","stroke-width":2,"stroke-dasharray":"7 5"});
+rect(x0,y0,plot.size,plot.size,"none",{stroke:P.axis,"stroke-width":1.5});
+for(let n=1;n<=5;n++){line(X(n),y2,X(n),y2+6,{stroke:P.axis,"stroke-width":1.5});t(X(n),y2+25,n,{"text-anchor":"middle","font-weight":n===3?700:400});line(x0-6,Y(n),x0,Y(n),{stroke:P.axis});t(x0-16,Y(n)+5,n,{"text-anchor":"end","font-weight":n===3?700:400});}
+function qLabel(x,y,i){zones[i].etiqueta_grafica.forEach((s,k)=>t(x,y+k*20,s,{"font-size":17,"font-weight":700,fill:zones[i].color_punto}));}
+qLabel(x0+15,y0+31,3);qLabel(x1+15,y0+31,1);qLabel(x0+15,y2-44,2);qLabel(x1+15,y2-44,0);
+t((x0+x2)/2,y2+53,"IEC · Índice de espacio común energético",{"font-size":19,"font-weight":700,"text-anchor":"middle"});t((x0+x2)/2,y2+74,"Mayor construcción de lo común →",{"font-size":14,"text-anchor":"middle",fill:P.muted});
+t(30,(y0+y2)/2,"ITC · Índice de captura de transición corporativa",{"font-size":18,"font-weight":700,"text-anchor":"middle",transform:`rotate(-90 30 ${(y0+y2)/2})`});t(55,(y0+y2)/2,"Mayor riesgo de captura →",{"font-size":14,"text-anchor":"middle",fill:P.muted,transform:`rotate(-90 55 ${(y0+y2)/2})`});
+for(const p of pts){const x=X(p.indices.IEC),y=Y(p.indices.ITC),z=getZone(p);const g=el("g",{"data-case":p.id,tabindex:0,role:"button","aria-label":`${p.id} ${p.name}; IEC ${exact(p.indices.IEC)}; ITC ${exact(p.indices.ITC)}; ${z.etiqueta_grafica.join(", ")}`});
+el("circle",{cx:x,cy:y,r:19,fill:"none",stroke:z.color_punto,"stroke-width":2.2,opacity:0,"data-halo":1},g);el("circle",{cx:x,cy:y,r:16,fill:"#ffffff","fill-opacity":0,"pointer-events":"all"},g);symbol(x,y,p.forma_id,z.color_punto,g);
+let [dx,dy]=offsets[p.id]||[14,-10];
+t(x+dx,y+dy,p.id,{"font-size":15,"font-weight":700,"text-anchor":dx<0?"end":"start",fill:z.color_punto,stroke:"#fff","stroke-width":3.4,"paint-order":"stroke"},g);
+const title=el("title",{},g);title.textContent=`${p.id} · ${p.name} · IEC ${exact(p.indices.IEC)} · ITC ${exact(p.indices.ITC)} · ${p.alertas.length} alertas por dimensión`;
+}
+line(810,116,810,870,{stroke:"#c4d1c6"});const sx=832,rx=1325;
+t(sx,138,"Proyectos simulados",{"font-size":23,"font-weight":700});
+t(sx,161,"ID / nombre",{"font-size":12,"font-weight":700,fill:P.muted});for(const [x,s] of [[1158,"IEC"],[1230,"ITC"],[1303,"BCC"]])t(x,161,s,{"font-size":12,"font-weight":700,"text-anchor":"middle",fill:P.muted});
+let rowY=184;
+for(const zi of [3,1,2,0]){const z=zones[zi],group=pts.filter(p=>zoneIndex(p)===zi);
+rect(sx,rowY-15,rx-sx,24,z.color_fondo,{rx:3});t(sx+9,rowY+2,z.etiqueta_grafica.join(" · ")+`  (${group.length})`,{"font-size":13,"font-weight":700,fill:z.color_punto});rowY+=32;
+for(const p of group){let g=el("g",{"data-case":p.id,tabindex:0,role:"button","aria-label":"Consultar "+p.id+" "+p.name});
+rect(sx,rowY-15,rx-sx,23,p.id===selected?"#e1eee3":"#fff",{rx:2,"data-row-bg":1},g);rect(sx,rowY-15,rx-sx,23,"none",{rx:2,stroke:z.color_punto,"stroke-width":1.6,opacity:0,"data-halo":1},g);
+symbol(sx+11,rowY-3,p.forma_id,z.color_punto,g,8);t(sx+27,rowY+2,p.id,{"font-size":13,"font-weight":700,fill:z.color_punto},g);t(sx+67,rowY+2,p.name,{"font-size":13},g);
+if(p.alertas.length)t(1101,rowY+2,"!",{"font-size":13,"font-weight":700,fill:P.red},g);
+for(const [x,s] of [[1158,fmt(p.indices.IEC,2)],[1230,fmt(p.indices.ITC,2)],[1303,fs(p.indices.BCC,2)]])t(x,rowY+2,s,{"font-size":13,"font-weight":600,"text-anchor":"middle"},g);rowY+=25;}
+if(!group.length){t(sx+12,rowY+1,"Sin casos en la selección",{"font-size":12,fill:P.muted});rowY+=25;}rowY+=7;
+}
+const ly=750;t(sx,ly,"Forma institucional",{"font-size":16,"font-weight":700});
+for(const [i,name] of demo.formas.entries()){const col=i<3?0:1,ri=i%3,x=sx+col*253,y=ly+24+ri*24;symbol(x+8,y-4,i,P.axis,svg,8.5);t(x+22,y,name,{"font-size":12.7,fill:P.muted});}
+t(sx,ly+108,"!  Alerta crítica por dimensión; consultar el perfil.",{"font-size":12.5,fill:P.red,"font-weight":600});
+t(sx,ly+128,"Color = cuadrante · Forma = institución · Tamaño constante.",{"font-size":12.5,fill:P.muted});
+line(35,889,1325,889,{stroke:"#b9c9bd"});
+t(35,909,"Escalas 1–5 · Base y techo provisionales = 3 · IEC ≥ 3: base alcanzada; ITC ≤ 3: captura contenida · Coordenadas exactas; listado a 2 decimales.",{"font-size":13,fill:P.muted});
+t(35,930,"Horizonte deseable: IEC = 5, ITC = 1. Los arcos son una orientación visual; no representan distancias evaluativas, fuerzas, trayectorias ni predicciones.",{"font-size":13,fill:P.muted});
+t(35,949,"Datos ficticios; el cuadrante favorable no certifica robustez. Alertas: PAR, COM, JUS o VIA < 2,5; cualquier familia de captura > 4.",{"font-size":13,fill:P.muted});
+highlight(selected);
+}
+function highlight(id){for(const g of svg.querySelectorAll("[data-case]")){let same=g.getAttribute("data-case")===id;for(const h of g.querySelectorAll("[data-halo]"))h.setAttribute("opacity",same?1:0);let b=g.querySelector("[data-row-bg]");if(b)b.setAttribute("fill",same?"#e1eee3":"#fff");}}
+function selectCase(id,{switchProfile=false}={}){selected=id;highlight(id);renderDetail();if(E("profileA").value!==id){E("profileA").value=id;if(E("profileB").value===id)E("profileB").value=cases.find(p=>p.id!==id).id;}renderHeat();if(switchProfile)showTab("profiles");}
+function renderDetail(){let p=byId[selected];if(!p){E("caseDetail").textContent="Seleccioná un proyecto para consultar sus indicadores.";return}const z=getZone(p);E("caseDetail").innerHTML=`<div class="profile-head"><div><h2>${p.id} · ${p.name} <span class="tag">SIMULADO</span></h2><p class="note">${p.forma_institucional} · ${z.etiqueta_grafica.join(" / ")}</p></div><button class="primary" id="openProfile">Comparar perfil doughnut</button></div><div class="indices">${["IEC","ITC","BCC"].map(c=>`<div class="metric">${c}<strong>${c==="BCC"&&p.indices[c]>0?"+":""}${exact(p.indices[c])}</strong></div>`).join("")}<div class="metric">Margen respecto a base IEC<strong>${fs(p.indices.IEC-3,3)}</strong></div><div class="metric">Margen respecto a techo ITC<strong>${fs(3-p.indices.ITC,3)}</strong></div></div><p>${p.descripcion}</p><p><strong>Alertas por dimensión:</strong> <span class="${p.alertas.length?"alert":""}">${p.alertas.length?p.alertas.join(", "):"ninguna en los puntajes simulados"}</span>${p.alerta_configuracion?" · Alerta de configuración: bajo común y captura sobre el techo.":""}</p><p class="note">${p.procedencia} La forma institucional no puntúa.</p>`;
+E("openProfile").onclick=()=>showTab("profiles");}
+function target(e){return e.target.closest?.("[data-case]")?.getAttribute("data-case")}
+svg.addEventListener("pointerover",e=>{let id=target(e);if(id)highlight(id)});svg.addEventListener("pointerleave",()=>highlight(selected));svg.addEventListener("focusin",e=>{let id=target(e);if(id)highlight(id)});svg.addEventListener("click",e=>{let id=target(e);if(id)selectCase(id)});svg.addEventListener("keydown",e=>{if(["Enter"," "].includes(e.key)&&target(e)){e.preventDefault();selectCase(target(e))}});
+function filterChange(){let pts=visible();if(!pts.some(p=>p.id===selected)){selected=pts[0]?.id||null;if(selected){E("profileA").value=selected;if(E("profileB").value===selected)E("profileB").value=cases.find(p=>p.id!==selected).id}}renderMatrix();renderDetail();renderHeat()}
+for(const id of ["formFilter","zoneFilter","horizon"])E(id).addEventListener("change",filterChange);
+E("resetFilters").onclick=()=>{E("formFilter").value=E("zoneFilter").value="all";E("horizon").checked=true;filterChange()};
+function dl(blob,name){let a=document.createElement("a");let url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function svgBlob(svg){return new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml;charset=utf-8"});}
+function png(svg,name){const url=URL.createObjectURL(svgBlob(svg)),im=new Image();im.onload=()=>{let c=document.createElement("canvas");c.width=im.width*2;c.height=im.height*2;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>dl(b,name));URL.revokeObjectURL(url)};im.src=url}
+E("exportSvg").onclick=()=>{highlight(null);dl(svgBlob(svg),"Matriz_CE_multiproyecto.svg");highlight(selected)};
+E("exportPng").onclick=()=>{highlight(null);png(svg,"Matriz_CE_multiproyecto.png");highlight(selected)};
+const cols=[...commonCodes,...capCodes,"IEC","ITC","BCC"],pal={common:["#a83f40","#dfa098","#f2eee6","#b2d2b9","#2b654b"],capture:["#fff6e9","#f5dbbf","#efbc82","#d97e38","#a6531e"],balance:["#a83f40","#dfa098","#f2eee6","#b2d2b9","#2b654b"]};
+const kind=c=>c==="BCC"?"balance":c==="ITC"||capCodes.includes(c)?"capture":"common";
+function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+function color(v,k){let t=k==="balance"?(v+4)/2:v-1,i=Math.min(3,Math.floor(t)),f=t-i;return "#"+rgb(pal[k][i]).map((a,n)=>Math.round(a+(rgb(pal[k][i+1])[n]-a)*f).toString(16).padStart(2,"0")).join("")}
+function fg(h){let l=rgb(h).map(x=>{x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});let y=.2126*l[0]+.7152*l[1]+.0722*l[2];return y<.35?"#fff":P.ink}
+const dimNames=Object.fromEntries([...demo.common,...demo.capture].map(x=>[x.code,x.label.join(" ").replace(/- /g,"-")]));
+Object.assign(dimNames,{IEC:"Índice de espacio común energético",ITC:"Índice de captura de transición corporativa",BCC:"Balance común-captura"});
+function renderHeat(){let visibleCases=E("heatScope").value==="filtered"?visible():cases.slice();if(heatSort)visibleCases.sort((a,b)=>heatDir*(vals(a)[heatSort]-vals(b)[heatSort])||a.id.localeCompare(b.id));
+let s=`<thead><tr><th rowspan="2">Caso simulado</th><th colspan="8" style="background:#2b654b;color:white">Espacio común energético</th><th colspan="4" style="background:#a6531e;color:white">Captura de transición corporativa</th><th colspan="3" style="background:#344a59;color:white">Índices sintéticos</th><th rowspan="2">Cuadrante / alertas</th></tr><tr>${cols.map(c=>`<th scope="col" data-sort="${c}" tabindex="0" title="${dimNames[c]}">${c}${heatSort===c?heatDir===1?" ↑":" ↓":""}</th>`).join("")}</tr></thead><tbody>`;
+for(const p of visibleCases){let v=vals(p),z=getZone(p);s+=`<tr data-id="${p.id}" class="${selected===p.id?"selected":""}"><td><button class="casebutton" data-choose="${p.id}">${p.id} · ${p.name}</button><br><span class="small">${p.forma_institucional}</span></td>`;for(const c of cols){let fill=color(v[c],kind(c));s+=`<td class="val" style="background:${fill};color:${fg(fill)}" title="${dimNames[c]}: ${exact(v[c])}${p.alertas.includes(c)?" · alerta crítica":""}">${c==="BCC"?fs(v[c]):fmt(v[c])}${p.alertas.includes(c)?" !":""}</td>`}s+=`<td style="color:${z.color_punto};min-width:170px;font-weight:600;text-align:left;background:${z.color_fondo}">${z.etiqueta_grafica.join("<br>")}<br><span class="small">${p.alertas.length} alertas por dimensión</span></td></tr>`}
+E("heatTable").innerHTML=s+"</tbody>";}
+E("heatTable").addEventListener("click",e=>{const h=e.target.closest("[data-sort]"),r=e.target.closest("[data-id]");if(h){const c=h.dataset.sort;heatDir=heatSort===c?-heatDir:1;heatSort=c;renderHeat()}else if(r){selectCase(r.dataset.id);E("heatLegend").scrollIntoView({block:"nearest"});E("heatSelected").textContent="Caso seleccionado: "+byId[selected].id+" · "+byId[selected].name+" — perfil 1 actualizado."}});
+E("heatTable").addEventListener("keydown",e=>{if(["Enter"," "].includes(e.key)&&e.target.matches("[data-sort]")){e.preventDefault();e.target.click()}});
+E("heatScope").onchange=renderHeat;E("heatReset").onclick=()=>{heatSort=null;heatDir=1;renderHeat()};
+E("heatLegend").innerHTML=`<strong>Escalas y lectura</strong><div class="legendScale">${[["common","Espacio común / IEC","1 · bajo","5 · alto"],["capture","Captura / ITC","1 · baja","5 · alta"],["balance","BCC","−4"," +4"]].map(([k,l,a,b])=>`<div class="scaleItem">${l}<div class="grad" style="background:linear-gradient(to right,${pal[k].join(",")})"></div><div class="ends"><span>${a}</span><span>${b}</span></div></div>`).join("")}</div><p class="note">! = alerta crítica. Los índices se muestran a un decimal; la posición se calcula sobre los valores sin redondear. Los umbrales provisionales son 3. Para valores exactos, consultá el caso en la matriz.</p><p id="heatSelected" class="note"></p><div class="glossary">${cols.map(c=>`<div><strong>${c}</strong> · ${dimNames[c]}</div>`).join("")}</div>`;
+E("downloadData").onclick=()=>dl(new Blob([JSON.stringify(demo,null,2)],{type:"application/json"}),"Casos_simulados_CE_v1.json");
+function showTab(tab){for(const b of document.querySelectorAll("[data-tab]"))b.setAttribute("aria-selected",String(b.dataset.tab===tab));for(const p of document.querySelectorAll(".pane"))p.hidden=p.id!==tab;if(tab==="profiles")renderProfiles();if(tab==="heat")renderHeat();}
+for(const b of document.querySelectorAll("[data-tab]"))b.onclick=()=>showTab(b.dataset.tab);
+function renderProfiles(){profileRenderer.render()}
+for(const id of ["profileA","profileB"])E(id).onchange=()=>{if(E("profileA").value===E("profileB").value){let other=id==="profileA"?"profileB":"profileA";E(other).value=cases.find(p=>p.id!==E(id).value).id;}renderProfiles()};
+E("profileExport").onclick=()=>png(E("profilesSvg"),"Perfiles_simulados_CE.png");
+const profileRenderer=(()=>{
+const common=demo.common,capture=demo.capture,data=Object.fromEntries(cases.map(p=>[p.id+" · "+p.name,p]));
+const thresholds=Object.fromEntries([...common,...capture].map(d=>[d.code,3]));
+
+const svg=document.getElementById("profilesSvg"), NS="http://www.w3.org/2000/svg";
+let root=svg;
+const C={x:560,y:540,Ri:190,Ro:307,core:77,outer:420};
+const palette={ink:"#233b32",muted:"#52675b",green:"#dcece0",greenDark:"#2b654b",greenText:"#183e2c",inner:"#a83f40",innerLine:"#913133",outer:"#d97e38",outerLine:"#a6531e",guide:"#7d9084",white:"#ffffff",grey:"#b9c2bc"};
+const deltaMax=Math.max(...common.map(d=>thresholds[d.code]-1),...capture.map(d=>5-thresholds[d.code]));
+const k=(C.Ri-C.core)/Math.max(1,deltaMax);
+const fmt=x=>x==null?"s/d":(Math.round((Math.abs(x)+1e-10)*10)/10).toFixed(1).replace(".",",");
+const signed=x=>x==null?"s/d":(x<0?"−":x>0?"+":"")+fmt(x);
+const valid=v=>Number.isFinite(v)&&v>=1&&v<=5;
+const avg=x=>x.every(valid)?x.reduce((a,b)=>a+Math.round(b*10),0)/(10*x.length):null;
+const diff=(code,v,isCapture)=>valid(v)?Math.max(0,isCapture?v-thresholds[code]:thresholds[code]-v):null;
+const dimName=d=>d.label.join(" ").replace(/- /g,"-");
+function el(tag,attrs={},parent=root){let e=document.createElementNS(NS,tag);for(const [q,v] of Object.entries(attrs))e.setAttribute(q,v);parent.appendChild(e);return e}
+function t(x,y,s,opts={},parent=root){let e=el("text",{x,y,fill:palette.ink,"font-family":"Arial, Helvetica, sans-serif","font-size":15,...opts},parent);e.textContent=s;return e}
+function at(r,a){let q=a*Math.PI/180;return [C.x+r*Math.cos(q),C.y+r*Math.sin(q)]}
+function sector(r0,r1,a0,a1){let a=at(r1,a0),b=at(r1,a1),c=at(r0,a1),d=at(r0,a0);let large=a1-a0>180?1:0;return `M ${a.join(" ")} A ${r1} ${r1} 0 ${large} 1 ${b.join(" ")} L ${c.join(" ")} A ${r0} ${r0} 0 ${large} 0 ${d.join(" ")} Z`}
+function wedge(r0,r1,a0,a1,fill,attrs={}){if(r1-r0<0.01)return;return el("path",{d:sector(r0,r1,a0,a1),fill,...attrs})}
+function circle(r,attrs){return el("circle",{cx:C.x,cy:C.y,r,...attrs})}
+function line(x1,y1,x2,y2,attrs={}){return el("line",{x1,y1,x2,y2,stroke:palette.guide,"stroke-width":1,...attrs})}
+function multiline(x,y,lines,opts={},step=17){for(let i=0;i<lines.length;i++)t(x,y+i*step,lines[i],opts)}
+function tangent(a){let r=a+90;if(r>90&&r<270)r+=180;return r}
+function group(code){return el("g",{"data-code":code,class:"dim-part"})}
+function dataAttrs(code,kind){return {"data-code":code,"data-kind":kind,class:"dim-shape","data-stroke":"none","data-width":"0"}}
+function markText(code,g){g.setAttribute("data-code",code);g.setAttribute("class","dim-label")}
+function valueLabel(code,v,a,r,isCapture){let [x,y]=at(r,a);const g=el("g",{transform:`translate(${x} ${y}) rotate(${tangent(a)})`,"data-code":code,class:"dim-label"});
+ el("rect",{x:-25,y:-10,width:50,height:20,rx:2,fill:isCapture?palette.outer:palette.inner,"pointer-events":"none"},g);
+ t(0,5,(isCapture?"+":"−")+fmt(v),{"text-anchor":"middle","font-size":17,"font-weight":700,fill:"#fff",stroke:isCapture?palette.outerLine:palette.innerLine,"stroke-width":2,"paint-order":"stroke","pointer-events":"none"},g)}
+function guide(r){circle(r,{fill:"none",stroke:"#fff","stroke-width":3.0,"stroke-dasharray":"5 5","pointer-events":"none"});circle(r,{fill:"none",stroke:palette.guide,"stroke-width":1.6,"stroke-dasharray":"5 5","pointer-events":"none"})}
+function axis(a,isCapture){
+ const begin=isCapture?C.Ro:C.Ri, end=isCapture?C.Ro+k*deltaMax:C.Ri-k*deltaMax;
+ const [x1,y1]=at(begin,a),[x2,y2]=at(end,a);
+ line(x1,y1,x2,y2,{stroke:"#53685c","stroke-width":1.8,"pointer-events":"none"});
+ for(let d=0;d<=deltaMax;d++){
+  const [x,y]=at(begin+(isCapture?1:-1)*k*d,a);line(x-4,y,x+5,y,{stroke:"#53685c","stroke-width":1.8,"pointer-events":"none"});
+  t(x+10,y+5,d===0?"0":(isCapture?"+":"−")+d,{"font-size":15,"font-weight":700,fill:"#42564a",stroke:"#fff","stroke-width":3,"paint-order":"stroke","pointer-events":"none"});
+ }
+}
+function renderPanel(year,dx){
+ const p=data[year];root=el("g",{transform:`translate(${dx} 0)`},svg);
+ t(C.x,100,year,{"font-size":32,"font-weight":700,"text-anchor":"middle"});
+ // Geometría: déficits radiales hacia dentro y excesos hacia fuera.
+ for(let i=0;i<common.length;i++){
+  const e=common[i],v=p.common[i],a=-90+i*45,d=diff(e.code,v,false);
+  if(d==null)wedge(C.core,C.Ri,a-21.8,a+21.8,"url(#missing)",dataAttrs(e.code,"deficit"));
+  else if(d>0)wedge(C.Ri-k*d,C.Ri,a-21.8,a+21.8,palette.inner,dataAttrs(e.code,"deficit"));
+ }
+ for(const e of capture){
+  const v=p.capture[e.code],d=diff(e.code,v,true);
+  if(d==null)wedge(C.Ro,C.outer,e.a-43.8,e.a+43.8,"url(#missing)",dataAttrs(e.code,"excess"));
+  else if(d>0)wedge(C.Ro,C.Ro+k*d,e.a-43.8,e.a+43.8,palette.outer,dataAttrs(e.code,"excess"));
+ }
+ // Guías por encima de las barras, con contraste visible también dentro de los sectores.
+ for(let d=1;d<=deltaMax;d++){guide(C.Ri-k*d);guide(C.Ro+k*d)}
+ for(let i=0;i<common.length;i++){
+  const e=common[i],a=-90+i*45;
+  wedge(C.Ri,C.Ro,a-22.5,a+22.5,palette.green,{"data-code":e.code,"data-kind":"ring",class:"dim-shape",stroke:"#fff","stroke-width":2,"data-stroke":"#fff","data-width":"2",tabindex:"0",role:"button","aria-label":year+" "+dimName(e)+", "+fmt(p.common[i])});
+ }
+ circle(C.Ri,{fill:"none",stroke:palette.greenDark,"stroke-width":2.5,"pointer-events":"none"});
+ circle(C.Ro,{fill:"none",stroke:palette.greenDark,"stroke-width":2.5,"pointer-events":"none"});
+ for(let i=0;i<common.length;i++){
+  const e=common[i],v=p.common[i],a=-90+i*45,d=diff(e.code,v,false);
+  const [x,y]=at((C.Ri+C.Ro)/2,a);
+  const g=el("g",{transform:`translate(${x} ${y}) rotate(${tangent(a)})`});markText(e.code,g);
+  for(let j=0;j<e.label.length;j++)t(0,-15+j*17,e.label[j],{"text-anchor":"middle","font-size":16,"font-weight":600,fill:palette.greenText},g);
+  t(0,30,fmt(valid(v)?v:null),{"text-anchor":"middle","font-size":25,"font-weight":700,fill:palette.greenDark},g);
+  if(d!=null&&d>0&&k*d>=18)valueLabel(e.code,d,a,C.Ri-k*d/2,false);
+ }
+ for(const e of capture){
+  const v=p.capture[e.code],d=diff(e.code,v,true),rr=d==null?C.outer:C.Ro+k*d;
+  if(d!=null&&d>0&&k*d>=18)valueLabel(e.code,d,e.a, C.Ro+k*d/2,true);
+  const [x1,y1]=at(rr+4,e.a),[x2,y2]=at(427,e.a),right=Math.cos(e.a*Math.PI/180)>0,x3=x2+(right?20:-20);
+  const g=group(e.code);g.setAttribute("tabindex","0");g.setAttribute("role","button");g.setAttribute("aria-label",year+" "+dimName(e)+", "+fmt(v));
+  const anchor=right?"start":"end",tx=x3+(right?8:-8);
+  const labelRect=el("rect",{x:right?tx-4:tx-176,y:y2-30,width:180,height:74,rx:3,fill:"#fff",opacity:0,"data-kind":"labelbox"},g);
+  el("line",{x1,y1,x2,y2,stroke:"#879b8e","stroke-width":1.4},g);el("line",{x1:x2,y1:y2,x2:x3,y2,stroke:"#879b8e","stroke-width":1.4},g);
+  el("circle",{cx:x1,cy:y1,r:2.6,fill:d>0?palette.outerLine:palette.muted},g);
+  for(let j=0;j<e.label.length;j++)t(tx,y2-12+j*18,e.label[j],{"text-anchor":anchor,"font-size":15.2,"font-weight":600},g);
+  t(tx,y2+38,fmt(valid(v)?v:null),{"text-anchor":anchor,"font-size":27,"font-weight":700,fill:d>0?palette.outerLine:palette.muted},g);
+ }
+ // Escala orientada: 0 en el límite de referencia; una unidad de puntuación por guía.
+ 
+ // Síntesis central.
+ circle(C.core,{fill:"#fff",stroke:"#788d7e","stroke-width":1.4,"pointer-events":"none"});
+ const iec=avg(p.common),itc=avg(Object.values(p.capture)),bcc=iec==null||itc==null?null:iec-itc;
+ t(C.x,C.y-40,"ÍNDICES",{"font-size":14,"font-weight":700,"text-anchor":"middle","letter-spacing":.7});
+ t(C.x-33,C.y-10,"IEC",{"font-size":12,"font-weight":700,"text-anchor":"middle",fill:palette.muted});
+ t(C.x+33,C.y-10,"ITC",{"font-size":12,"font-weight":700,"text-anchor":"middle",fill:palette.muted});
+ t(C.x-33,C.y+12,fmt(iec),{"font-size":24,"font-weight":700,"text-anchor":"middle",fill:palette.greenDark});
+ t(C.x+33,C.y+12,fmt(itc),{"font-size":24,"font-weight":700,"text-anchor":"middle",fill:palette.outerLine});
+ line(C.x-40,C.y+24,C.x+40,C.y+24,{stroke:"#c7d2c9"});
+ t(C.x,C.y+43,"BCC "+signed(bcc),{"font-size":16,"font-weight":700,"text-anchor":"middle",fill:bcc<0?palette.innerLine:palette.greenDark});
+ axis(90,false);axis(-90,true);
+ root=svg;
+}
+
+
+function render(){
+root=svg;svg.replaceChildren();el("rect",{width:2240,height:1080,fill:"#fff"});
+t(35,42,"Comparación de perfiles doughnut",{"font-size":37,"font-weight":700});t(2205,41,"CASOS SIMULADOS",{"font-size":19,"font-weight":700,"text-anchor":"end",fill:palette.muted});line(35,57,2205,57,{stroke:"#b9c9bd","stroke-width":1.5});
+const picks=[byId[E("profileA").value],byId[E("profileB").value]];picks.forEach((p,i)=>renderPanel(p.id+" · "+p.name,i*1120));line(1120,83,1120,955,{stroke:"#cbd5ce","stroke-width":1.5});
+for(const [x,c,s] of [[36,palette.inner,"Déficit · puntos faltantes hasta la base (3)"],[805,palette.green,"Anillo de referencia del espacio común"],[1548,palette.outer,"Exceso · puntos por encima del techo (3)"]]){el("rect",{x,y:981,width:25,height:25,fill:c});t(x+37,1001,s,{"font-size":20,"font-weight":700})}
+line(35,1020,2205,1020,{stroke:"#b9c9bd","stroke-width":1.5});t(35,1045,"Puntajes ilustrativos, sin correspondencia empírica. Escala 1–5; límites provisionales 3; cada guía equivale a 1 punto.",{"font-size":18,fill:palette.muted});t(35,1067,"Geometría aprobada: déficit hacia el centro, exceso hacia el exterior; IEC e ITC: medias simples; BCC = IEC − ITC.",{"font-size":16,fill:palette.muted});
+E("profileDetail").textContent="Seleccioná un sector para consultar su puntaje, desviación y alertas en los dos casos."
+}
+svg.addEventListener("click",e=>{const g=e.target.closest("[data-code]");if(!g)return;const c=g.getAttribute("data-code"),isCap=capCodes.includes(c);let a=[byId[E("profileA").value],byId[E("profileB").value]];E("profileDetail").innerHTML="<strong>"+dimNames[c]+"</strong> · umbral provisional = 3<br>"+a.map(p=>p.id+" · "+p.name+": "+fmt(vals(p)[c])+" / 5 · "+(isCap?"exceso ":"déficit ")+fmt(Math.max(0,isCap?vals(p)[c]-3:3-vals(p)[c]))+(p.alertas.includes(c)?" · alerta crítica":"")).join("<br>")});
+return {render};})();
+renderMatrix();renderDetail();renderHeat();
+</script></body></html>
