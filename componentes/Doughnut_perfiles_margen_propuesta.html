@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comparación de perfiles doughnut · prueba de margen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#233b32;font-family:Arial,Helvetica,sans-serif}
+main{max-width:2200px;margin:auto;padding:14px 18px 22px}
+.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.tools .hint{font-size:14px;color:#52675b;flex:1}
+button{font:inherit;font-size:14px;padding:8px 12px;border:1px solid #a8b9ad;color:#254434;background:white;border-radius:3px;cursor:pointer}button:hover{background:#e0ece4}
+.selection{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:white;border-top:1px solid #c4d1c6;padding:12px 14px}
+.selection strong{font-size:14px}.selection label{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}.selection input{accent-color:#2b654b}
+.selection .simulation{color:#a6531e;font-size:12px;font-weight:700}
+.detail{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:12px;padding:12px 16px;border-top:2px solid #2b654b;border-bottom:1px solid #c4d1c6;background:white;min-height:80px;margin-bottom:9px;align-items:center}
+.detail strong{display:block;font-size:15px}.detail span{display:block;font-size:13px;color:#52675b;line-height:1.35;margin-top:4px}.chartscroll{overflow-x:auto;background:white}#figure{display:block;width:100%;min-width:1390px;height:auto;background:white}
+@media(max-width:850px){main{padding:8px}.detail{grid-template-columns:1fr 1fr}.tools .hint{width:100%;flex:auto}}
+</style></head><body><main>
+<div class="tools"><span class="hint">Seleccioná al menos dos perfiles. Pasá el cursor sobre una dimensión para comparar sus valores; hacé clic para fijar el detalle.</span><button id="clear">Quitar selección</button><button id="reset">Mostrar cuatro perfiles</button><button id="svgDownload">Exportar SVG</button><button id="pngDownload">Exportar PNG</button></div>
+<div id="selector" class="selection"><strong>Perfiles visibles</strong>
+<label><input class="pick" type="checkbox" value="PRIER Armstrong · 2016" checked>PRIER 2016</label>
+<label><input class="pick" type="checkbox" value="PRIER Armstrong · 2026" checked>PRIER 2026</label>
+<label><input class="pick" type="checkbox" value="SIMULADO A · Común alto, captura baja" checked>Escenario A <span class="simulation">SIMULADO</span></label>
+<label><input class="pick" type="checkbox" value="SIMULADO B · Común alto, captura alta" checked>Escenario B <span class="simulation">SIMULADO</span></label>
+</div>
+<div class="detail" id="detail" aria-live="polite"><div><strong id="detailName">Detalle de dimensión</strong><span id="detailReference">Seleccioná una dimensión del gráfico.</span></div><div id="detailCase0"><strong>PRIER 2016</strong><span>—</span></div><div id="detailCase1"><strong>PRIER 2026</strong><span>—</span></div><div id="detailCase2"><strong>Simulado A</strong><span>—</span></div><div id="detailCase3"><strong>Simulado B</strong><span>—</span></div></div>
+<div class="chartscroll"><svg id="figure" xmlns="http://www.w3.org/2000/svg" width="2240" height="2015" viewBox="0 0 2240 2015" role="group" aria-label="Comparación de perfiles doughnut PRIER 2016, PRIER 2026 y dos escenarios simulados"></svg></div>
+</main><script>
+
+"use strict";
+const common=[
+ {code:"PAR",label:["Participación","y agencia"]},
+ {code:"GOB",label:["Gobernanza","y transparencia"]},
+ {code:"COM",label:["Común y control","socio-técnico"]},
+ {code:"JUS",label:["Justicia","e inclusión"]},
+ {code:"CAP",label:["Capacidades","locales"]},
+ {code:"VIA",label:["Viabilidad técnica","y económica"]},
+ {code:"ARR",label:["Arraigo","ecosocial"]},
+ {code:"SUP",label:["Soporte institucional","y autonomía"]}
+];
+const capture=[
+ {code:"INS",label:["Captura institucional-","burocrática"],a:-45},
+ {code:"TEC",label:["Captura tecnocrática-","dependiente"],a:45},
+ {code:"DIS",label:["Captura discursiva-","territorial"],a:135},
+ {code:"MER",label:["Captura mercantil-","financiera"],a:225}
+];
+const data={
+ "2026":{name:"PRIER Armstrong",year:"2026",common:[1.4,1.6,1.8,1.0,3.2,3.4,1.6,3.8],capture:{MER:1.8,INS:3.4,TEC:3.4,DIS:4.0}},
+ "2016":{name:"PRIER Armstrong",year:"2016",common:[2.4,3.2,2.2,2.2,4.6,4.4,3.4,4.0],capture:{MER:1.8,INS:2.2,TEC:2.2,DIS:2.2}}
+};
+// Umbrales configurables por dimensión; geometría común fija para toda comparación.
+// Longitud por punto constante en ambos grupos. El máximo se recalcula al editar umbrales.
+const thresholds=Object.fromEntries([...common,...capture].map(d=>[d.code,3]));
+
+const svg=document.getElementById("figure"), NS="http://www.w3.org/2000/svg";
+let root=svg;
+const C={x:560,y:540,Ri:190,Ro:307,core:77,outer:420};
+const palette={ink:"#233b32",muted:"#52675b",green:"#dcece0",greenDark:"#2b654b",greenText:"#183e2c",inner:"#a83f40",innerLine:"#913133",outer:"#d97e38",outerLine:"#a6531e",guide:"#7d9084",white:"#ffffff",grey:"#b9c2bc"};
+const marginGreen="#96c1a0";
+const deltaMax=Math.max(...common.map(d=>thresholds[d.code]-1),...capture.map(d=>5-thresholds[d.code]));
+const k=(C.Ri-C.core)/Math.max(1,deltaMax);
+const fmt=x=>x==null?"s/d":(Math.round((Math.abs(x)+Number.EPSILON)*10)/10).toFixed(1).replace(".",",");
+const signed=x=>x==null?"s/d":(x<0?"−":x>0?"+":"")+fmt(x);
+const valid=v=>Number.isFinite(v)&&v>=1&&v<=5;
+const avg=x=>x.every(valid)?x.reduce((a,b)=>a+b,0)/x.length:null;
+const diff=(code,v,isCapture)=>valid(v)?Math.max(0,isCapture?v-thresholds[code]:thresholds[code]-v):null;
+const dimName=d=>d.label.join(" ").replace(/- /g,"-");
+function el(tag,attrs={},parent=root){let e=document.createElementNS(NS,tag);for(const [q,v] of Object.entries(attrs))e.setAttribute(q,v);parent.appendChild(e);return e}
+function t(x,y,s,opts={},parent=root){let e=el("text",{x,y,fill:palette.ink,"font-family":"Arial, Helvetica, sans-serif","font-size":15,...opts},parent);e.textContent=s;return e}
+function at(r,a){let q=a*Math.PI/180;return [C.x+r*Math.cos(q),C.y+r*Math.sin(q)]}
+function sector(r0,r1,a0,a1){let a=at(r1,a0),b=at(r1,a1),c=at(r0,a1),d=at(r0,a0);let large=a1-a0>180?1:0;return `M ${a.join(" ")} A ${r1} ${r1} 0 ${large} 1 ${b.join(" ")} L ${c.join(" ")} A ${r0} ${r0} 0 ${large} 0 ${d.join(" ")} Z`}
+function wedge(r0,r1,a0,a1,fill,attrs={}){if(r1-r0<0.01)return;return el("path",{d:sector(r0,r1,a0,a1),fill,...attrs})}
+function circle(r,attrs){return el("circle",{cx:C.x,cy:C.y,r,...attrs})}
+function line(x1,y1,x2,y2,attrs={}){return el("line",{x1,y1,x2,y2,stroke:palette.guide,"stroke-width":1,...attrs})}
+function multiline(x,y,lines,opts={},step=17){for(let i=0;i<lines.length;i++)t(x,y+i*step,lines[i],opts)}
+function tangent(a){let r=a+90;if(r>90&&r<270)r+=180;return r}
+function group(code){return el("g",{"data-code":code,class:"dim-part"})}
+function dataAttrs(code,kind){return {"data-code":code,"data-kind":kind,class:"dim-shape","data-stroke":"none","data-width":"0"}}
+function markText(code,g){g.setAttribute("data-code",code);g.setAttribute("class","dim-label")}
+function valueLabel(code,v,a,r,isCapture){let [x,y]=at(r,a);const g=el("g",{transform:`translate(${x} ${y}) rotate(${tangent(a)})`,"data-code":code,class:"dim-label"});
+ el("rect",{x:-25,y:-10,width:50,height:20,rx:2,fill:isCapture?palette.outer:palette.inner,"pointer-events":"none"},g);
+ t(0,5,(isCapture?"+":"−")+fmt(v),{"text-anchor":"middle","font-size":17,"font-weight":700,fill:"#fff",stroke:isCapture?palette.outerLine:palette.innerLine,"stroke-width":2,"paint-order":"stroke","pointer-events":"none"},g)}
+function guide(r){circle(r,{fill:"none",stroke:"#fff","stroke-width":3.0,"stroke-dasharray":"5 5","pointer-events":"none"});circle(r,{fill:"none",stroke:palette.guide,"stroke-width":1.6,"stroke-dasharray":"5 5","pointer-events":"none"})}
+function axis(a,isCapture){
+ const begin=isCapture?C.Ro:C.Ri, end=isCapture?C.Ro+k*deltaMax:C.Ri-k*deltaMax;
+ const [x1,y1]=at(begin,a),[x2,y2]=at(end,a);
+ line(x1,y1,x2,y2,{stroke:"#53685c","stroke-width":1.8,"pointer-events":"none"});
+ for(let d=0;d<=deltaMax;d++){
+  const [x,y]=at(begin+(isCapture?1:-1)*k*d,a);line(x-4,y,x+5,y,{stroke:"#53685c","stroke-width":1.8,"pointer-events":"none"});
+  t(x+10,y+5,d===0?"0":(isCapture?"+":"−")+d,{"font-size":15,"font-weight":700,fill:"#42564a",stroke:"#fff","stroke-width":3,"paint-order":"stroke","pointer-events":"none"});
+ }
+}
+function renderPanel(year,dx){
+ const p=data[year];root=el("g",{transform:`translate(${dx} 0)`},svg);
+ t(C.x,100,year,{"font-size":32,"font-weight":700,"text-anchor":"middle"});
+ // Geometría: déficits radiales hacia dentro y excesos hacia fuera.
+ for(let i=0;i<common.length;i++){
+  const e=common[i],v=p.common[i],a=-90+i*45,d=diff(e.code,v,false);
+  if(d==null)wedge(C.core,C.Ri,a-21.8,a+21.8,"url(#missing)",dataAttrs(e.code,"deficit"));
+  else if(d>0)wedge(C.Ri-k*d,C.Ri,a-21.8,a+21.8,palette.inner,dataAttrs(e.code,"deficit"));
+ }
+ for(const e of capture){
+  const v=p.capture[e.code],d=diff(e.code,v,true);
+  if(d==null)wedge(C.Ro,C.outer,e.a-43.8,e.a+43.8,"url(#missing)",dataAttrs(e.code,"excess"));
+  else if(d>0)wedge(C.Ro,C.Ro+k*d,e.a-43.8,e.a+43.8,palette.outer,dataAttrs(e.code,"excess"));
+ }
+ // Guías por encima de las barras, con contraste visible también dentro de los sectores.
+ for(let d=1;d<=deltaMax;d++){guide(C.Ri-k*d);guide(C.Ro+k*d)}
+ for(let i=0;i<common.length;i++){
+  const e=common[i],a=-90+i*45;
+  wedge(C.Ri,C.Ro,a-22.5,a+22.5,palette.green,{"data-code":e.code,"data-kind":"ring",class:"dim-shape",stroke:"#fff","stroke-width":2,"data-stroke":"#fff","data-width":"2",tabindex:"0",role:"button","aria-label":year+" "+dimName(e)+", "+fmt(p.common[i])});
+ }
+ // Propuesta experimental: margen del espacio común por encima de la base.
+ // Se emplea la misma constante k aprobada (56,5 unidades SVG por punto).
+ for(let i=0;i<common.length;i++){
+  const e=common[i],v=p.common[i],a=-90+i*45,m=valid(v)?Math.max(0,v-thresholds[e.code]):0;
+  if(m>0)wedge(C.Ri,C.Ri+k*m,a-21.8,a+21.8,marginGreen,dataAttrs(e.code,"common-margin"));
+ }
+ // Las guías del margen están dentro del anillo; no representan la captura.
+ for(let d=1;d<=deltaMax;d++){
+  circle(C.Ri+k*d,{fill:"none",stroke:"#fff","stroke-width":2.2,"stroke-dasharray":"4 5","pointer-events":"none"});
+  circle(C.Ri+k*d,{fill:"none",stroke:"#789a80","stroke-width":1.0,"stroke-dasharray":"4 5","pointer-events":"none"});
+ }
+ circle(C.Ri,{fill:"none",stroke:palette.greenDark,"stroke-width":2.5,"pointer-events":"none"});
+ circle(C.Ro,{fill:"none",stroke:palette.greenDark,"stroke-width":2.5,"pointer-events":"none"});
+ for(let i=0;i<common.length;i++){
+  const e=common[i],v=p.common[i],a=-90+i*45,d=diff(e.code,v,false);
+  const [x,y]=at((C.Ri+C.Ro)/2,a);
+  const g=el("g",{transform:`translate(${x} ${y}) rotate(${tangent(a)})`});markText(e.code,g);
+  for(let j=0;j<e.label.length;j++)t(0,-15+j*17,e.label[j],{"text-anchor":"middle","font-size":16,"font-weight":600,fill:palette.greenText},g);
+  t(0,30,fmt(valid(v)?v:null),{"text-anchor":"middle","font-size":25,"font-weight":700,fill:palette.greenDark},g);
+  if(d!=null&&d>0&&k*d>=18)valueLabel(e.code,d,a,C.Ri-k*d/2,false);
+ }
+ for(const e of capture){
+  const v=p.capture[e.code],d=diff(e.code,v,true),rr=d==null?C.outer:C.Ro+k*d;
+  if(d!=null&&d>0&&k*d>=18)valueLabel(e.code,d,e.a, C.Ro+k*d/2,true);
+  const [x1,y1]=at(rr+4,e.a),[x2,y2]=at(427,e.a),right=Math.cos(e.a*Math.PI/180)>0,x3=x2+(right?20:-20);
+  const g=group(e.code);g.setAttribute("tabindex","0");g.setAttribute("role","button");g.setAttribute("aria-label",year+" "+dimName(e)+", "+fmt(v));
+  const anchor=right?"start":"end",tx=x3+(right?8:-8);
+  const labelRect=el("rect",{x:right?tx-4:tx-176,y:y2-30,width:180,height:74,rx:3,fill:"#fff",opacity:0,"data-kind":"labelbox"},g);
+  el("line",{x1,y1,x2,y2,stroke:"#879b8e","stroke-width":1.4},g);el("line",{x1:x2,y1:y2,x2:x3,y2,stroke:"#879b8e","stroke-width":1.4},g);
+  el("circle",{cx:x1,cy:y1,r:2.6,fill:d>0?palette.outerLine:palette.muted},g);
+  for(let j=0;j<e.label.length;j++)t(tx,y2-12+j*18,e.label[j],{"text-anchor":anchor,"font-size":15.2,"font-weight":600},g);
+  t(tx,y2+38,fmt(valid(v)?v:null),{"text-anchor":anchor,"font-size":27,"font-weight":700,fill:d>0?palette.outerLine:palette.muted},g);
+ }
+ // Escala orientada: 0 en el límite de referencia; una unidad de puntuación por guía.
+ 
+ // Síntesis central.
+ circle(C.core,{fill:"#fff",stroke:"#788d7e","stroke-width":1.4,"pointer-events":"none"});
+ const iec=avg(p.common),itc=avg(Object.values(p.capture)),bcc=iec==null||itc==null?null:iec-itc;
+ t(C.x,C.y-40,"ÍNDICES",{"font-size":14,"font-weight":700,"text-anchor":"middle","letter-spacing":.7});
+ t(C.x-33,C.y-10,"IEC",{"font-size":12,"font-weight":700,"text-anchor":"middle",fill:palette.muted});
+ t(C.x+33,C.y-10,"ITC",{"font-size":12,"font-weight":700,"text-anchor":"middle",fill:palette.muted});
+ t(C.x-33,C.y+12,fmt(iec),{"font-size":24,"font-weight":700,"text-anchor":"middle",fill:palette.greenDark});
+ t(C.x+33,C.y+12,fmt(itc),{"font-size":24,"font-weight":700,"text-anchor":"middle",fill:palette.outerLine});
+ line(C.x-40,C.y+24,C.x+40,C.y+24,{stroke:"#c7d2c9"});
+ t(C.x,C.y+43,"BCC "+signed(bcc),{"font-size":16,"font-weight":700,"text-anchor":"middle",fill:bcc<0?palette.innerLine:palette.greenDark});
+ axis(90,false);axis(-90,true);
+ // Ruler for positive common margin, located on a sector boundary.
+ const ma=67.5,[mx0,my0]=at(C.Ri,ma),[mx2,my2]=at(C.Ri+k*deltaMax,ma);
+ line(mx0,my0,mx2,my2,{stroke:palette.greenDark,"stroke-width":1.6,"pointer-events":"none"});
+ for(let d=0;d<=deltaMax;d++){
+  const [xx,yy]=at(C.Ri+k*d,ma),aa=ma*Math.PI/180,tx=-Math.sin(aa),ty=Math.cos(aa);
+  line(xx-4*tx,yy-4*ty,xx+4*tx,yy+4*ty,{stroke:palette.greenDark,"stroke-width":1.5,"pointer-events":"none"});
+  t(xx+9,yy+4,d===0?"0":"+"+d,{"font-size":13.5,"font-weight":700,fill:palette.greenDark,stroke:"#fff","stroke-width":3,"paint-order":"stroke","pointer-events":"none"});
+ }
+ root=svg;
+}
+
+// La función renderPanel anterior es una copia literal del código aprobado.
+// Las nuevas claves son únicamente rótulos de composición. No alteran los datos PRIER.
+const profileKeys=["PRIER Armstrong · 2016","PRIER Armstrong · 2026","SIMULADO A · Común alto, captura baja","SIMULADO B · Común alto, captura alta"];
+data[profileKeys[0]]=data["2016"];
+data[profileKeys[1]]=data["2026"];
+// Valores ilustrativos, no observados ni estimaciones de proyectos reales.
+data[profileKeys[2]]={name:"Escenario A (simulado)",year:"SIMULADO A",common:[4.3,4.5,4.1,4.0,4.4,4.2,4.0,4.3],capture:{MER:1.5,INS:2.0,TEC:1.8,DIS:2.0}};
+data[profileKeys[3]]={name:"Escenario B (simulado)",year:"SIMULADO B",common:[3.8,4.1,3.5,2.6,4.4,4.1,3.4,3.9],capture:{MER:4.2,INS:3.6,TEC:4.6,DIS:3.0}};
+const descriptions=["PRIER 2016","PRIER 2026","Simulado A","Simulado B"];
+let selected=[...profileKeys],H=2015;
+function render(){
+ root=svg;svg.replaceChildren();
+ const rows=Math.ceil(selected.length/2),rowStep=935,footer=981+(rows-1)*rowStep;H=1080+(rows-1)*rowStep;
+ svg.setAttribute("width",2240);svg.setAttribute("height",H);svg.setAttribute("viewBox","0 0 2240 "+H);
+ el("rect",{width:2240,height:H,fill:"#fff"});
+ const defs=el("defs"),pat=el("pattern",{id:"missing",width:8,height:8,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},defs);
+ el("rect",{width:8,height:8,fill:"#edf0ed"},pat);el("line",{x1:0,y1:0,x2:0,y2:8,stroke:"#a6afa9","stroke-width":2},pat);
+ t(35,42,"Comparación de perfiles doughnut",{"font-size":37,"font-weight":700});
+ t(2205,41,"PROPUESTA DE AJUSTE  ·  MARGEN DEL COMÚN",{"font-size":19,"font-weight":700,"letter-spacing":.8,"text-anchor":"end",fill:palette.muted});
+ line(35,57,2205,57,{stroke:"#b9c9bd","stroke-width":1.5});
+ // Composición: dos paneles de 1120 unidades por fila, sin escalar ninguno.
+ selected.forEach((key,i)=>{
+   const dx=(i%2)*1120,dy=Math.floor(i/2)*rowStep;
+   renderPanel(key,dx);
+   const panel=svg.lastElementChild;
+   panel.setAttribute("transform",`translate(${dx} ${dy})`);
+   panel.setAttribute("data-profile",key);
+ });
+ for(let r=0;r<rows;r++){
+  const pos=r*2;if(selected[pos+1])line(1120,83+r*rowStep,1120,955+r*rowStep,{stroke:"#cbd5ce","stroke-width":1.5});
+  if(r<rows-1)line(35,978+r*rowStep,2205,978+r*rowStep,{stroke:"#cbd5ce","stroke-width":1.5});
+ }
+ const items=[
+ {x:36,color:palette.inner,text:"Déficit del común · por debajo de 3"},
+ {x:563,color:palette.green,text:"Espacio común, justo y viable"},
+ {x:1100,color:marginGreen,text:"Margen del común · por encima de 3"},
+ {x:1657,color:palette.outer,text:"Exceso de captura · por encima de 3"}
+ ];
+ for(const a of items){el("rect",{x:a.x,y:footer,width:25,height:25,rx:1,fill:a.color,stroke:a.color===palette.green?"#99b9a1":"none"});t(a.x+37,footer+20,a.text,{"font-size":20,"font-weight":700})}
+ line(35,footer+39,2205,footer+39,{stroke:"#b9c9bd","stroke-width":1.5});
+ t(35,footer+64,"PRIER: valores preliminares suministrados. Escenarios A y B: datos simulados, sin correspondencia empírica.",{"font-size":18,"font-weight":600,fill:palette.muted});
+ t(35,footer+87,"Escala 1–5. El margen verde y el déficit bordó parten de la base 3; el exceso naranja parte del techo de captura 3. Cada guía equivale a un punto.",{"font-size":16,fill:palette.muted});
+}
+function detailValue(code,year){
+ const ci=common.findIndex(d=>d.code===code),isCap=ci<0,v=isCap?data[year].capture[code]:data[year].common[ci];
+ const d=diff(code,v,isCap);
+ return {v,s:d==null?"Sin datos":d>0?(isCap?"Exceso ":"Déficit ")+fmt(d)+" puntos":isCap?"Dentro del techo":v>thresholds[code]?"Margen +"+fmt(v-thresholds[code])+" puntos":"Alcanza la base",isCap};
+}
+
+let pinned=null,active=null;
+function refreshDetail(code){
+ const title=document.getElementById("detailName"),ref=document.getElementById("detailReference");
+ title.textContent=code?dimName([...common,...capture].find(d=>d.code===code)):"Detalle de dimensión";
+ ref.textContent=code?(common.some(d=>d.code===code)?"Base provisional: ":"Techo provisional: ")+fmt(thresholds[code])+" / 5":"Seleccioná una dimensión del gráfico.";
+ for(let i=0;i<4;i++){
+  const node=document.getElementById("detailCase"+i),key=selected[i];
+  node.style.display=key?"block":"none";
+  if(!key)continue;
+  node.querySelector("strong").textContent=descriptions[profileKeys.indexOf(key)];
+  if(code){const d=detailValue(code,key);node.querySelector("span").textContent=fmt(d.v)+" / 5  ·  "+d.s}
+  else node.querySelector("span").textContent="—";
+ }
+}
+function show(code,force=false){
+ if(code===active&&!force)return;active=code;
+ // Se conserva el mecanismo aprobado de resaltado vinculado.
+ for(const node of svg.querySelectorAll("[data-code]")){
+  const same=code&&node.getAttribute("data-code")===code;
+  if(node.classList.contains("dim-shape")){
+   node.setAttribute("stroke",same?"#163c2b":node.getAttribute("data-stroke"));node.setAttribute("stroke-width",same?4:node.getAttribute("data-width"));
+   if(node.getAttribute("data-kind")==="ring")node.setAttribute("fill",same?"#a8d2b4":palette.green);
+  }
+  if(node.classList.contains("dim-part")){
+   const bg=node.querySelector('[data-kind="labelbox"]');if(bg){bg.setAttribute("opacity",same?1:0);bg.setAttribute("fill",same?"#e8f2e7":"#fff")}
+  }
+ }
+ refreshDetail(code);
+}
+function selectProfiles(keys){
+ if(keys.length<2)return false;
+ selected=profileKeys.filter(k=>keys.includes(k));
+ if(selected.length<2){selected=[...profileKeys];return false}
+ render();if(pinned)show(pinned,true);else{active=null;refreshDetail(null)}return true;
+}
+function selectionChange(e){
+ const boxes=Array.from(document.querySelectorAll(".pick")),keys=boxes.filter(b=>b.checked).map(b=>b.value);
+ if(!selectProfiles(keys)){e.target.checked=true;document.getElementById("detailReference").textContent="Mantené al menos dos perfiles seleccionados para compararlos."}
+}
+for(const box of document.querySelectorAll(".pick"))box.addEventListener("change",selectionChange);
+function targetCode(e){return e.target.closest("[data-code]")?.getAttribute("data-code")||null}
+svg.addEventListener("pointerover",e=>{const code=targetCode(e);if(code)show(code)});
+svg.addEventListener("pointerout",e=>{const next=e.relatedTarget?.closest?.("[data-code]")?.getAttribute("data-code");if(next)show(next);else show(pinned)});
+svg.addEventListener("pointerleave",()=>show(pinned));
+svg.addEventListener("focusin",e=>{const code=targetCode(e);if(code)show(code)});
+svg.addEventListener("focusout",()=>show(pinned));
+svg.addEventListener("click",e=>{const code=targetCode(e);if(code){pinned=pinned===code?null:code;show(pinned||code)}});
+svg.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const code=targetCode(e);if(code){e.preventDefault();pinned=pinned===code?null:code;show(pinned||code)}}else if(e.key==="Escape"){pinned=null;show(null)}});
+document.getElementById("clear").addEventListener("click",()=>{pinned=null;show(null)});
+document.getElementById("reset").addEventListener("click",()=>{for(const box of document.querySelectorAll(".pick"))box.checked=true;selectProfiles(profileKeys)});
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function svgData(){return new XMLSerializer().serializeToString(svg)}
+document.getElementById("svgDownload").addEventListener("click",()=>{show(null);download(new Blob([svgData()],{type:"image/svg+xml;charset=utf-8"}),"Doughnut_perfiles_margen_propuesta.svg");show(pinned)});
+document.getElementById("pngDownload").addEventListener("click",()=>{show(null);const exportH=H;const url=URL.createObjectURL(new Blob([svgData()],{type:"image/svg+xml;charset=utf-8"}));show(pinned);const image=new Image();image.onload=()=>{const canvas=document.createElement("canvas");canvas.width=3360;canvas.height=Math.round(exportH*1.5);canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);canvas.toBlob(b=>download(b,"Doughnut_perfiles_margen_propuesta.png"));URL.revokeObjectURL(url)};image.src=url});
+render();refreshDetail(null);
+</script></body></html>

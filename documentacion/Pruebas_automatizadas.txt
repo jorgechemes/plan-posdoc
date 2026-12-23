@@ -1,0 +1,18 @@
+OK · Inicialización de sitio y catálogo completo
+OK · 16 casos: igualdad exacta índices, posición y alertas con JSON aprobado
+OK · PRIER: índices exactos y BCC sin redondeo intermedio
+OK · Casos extremos, faltantes y límites estrictos
+OK · Navegación de las cinco secciones y subpáginas
+OK · Búsqueda, filtro y 12 fichas / 60 subindicadores / 60 rúbricas
+OK · 18 evaluaciones individuales, perfil, datos y alertas
+OK · Redacción pública y datos institucionales
+OK · Comparación 2–4 perfiles y duplicados
+OK · Doughnut: escala interna, márgenes, valores faltantes
+OK · Componente integrado simulados
+OK · Componente integrado trayectoria
+OK · Componente integrado heatprier
+OK · Guía didáctica: rótulo del anillo, veinte controles, doce dimensiones, teclado y restablecimiento
+OK · Acceso directo desde el doughnut de Inicio a la guía del modelo
+OK · Procedencia explícita, cuatro etiquetas orientativas y apoyos documentados
+OK · Alcance de investigación separado de la portada y selección exploratoria
+17 pruebas correctas; 0 fallos

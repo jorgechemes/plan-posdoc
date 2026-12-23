@@ -1,0 +1,453 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Registro de evaluación preliminar de comunidades energéticas",
+  "type": "object",
+  "required": [
+    "id_evaluacion",
+    "proyecto",
+    "periodo",
+    "origen",
+    "valoraciones"
+  ],
+  "properties": {
+    "id_evaluacion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id_proyecto": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "proyecto": {
+      "type": "string",
+      "minLength": 1
+    },
+    "localizacion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "periodo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fecha_evaluacion": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "origen": {
+      "enum": [
+        "suministrado_preliminar",
+        "evaluacion_preliminar",
+        "simulado"
+      ]
+    },
+    "estado_validacion": {
+      "enum": [
+        "pendiente",
+        "en_revision",
+        "validado"
+      ]
+    },
+    "observaciones": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "contexto": {
+      "type": "object",
+      "properties": {
+        "forma_institucional": {},
+        "escala_territorial": {},
+        "tecnologia_principal": {},
+        "modalidad_energetica": {},
+        "estado_proyecto": {},
+        "actor_impulsor": {},
+        "usuarios_beneficiarios": {},
+        "tamano_tecnico": {},
+        "disponibilidad_evidencia": {}
+      },
+      "additionalProperties": false
+    },
+    "valoraciones": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "PAR",
+          "GOB",
+          "COM",
+          "JUS",
+          "CAP",
+          "VIA",
+          "ARR",
+          "SUP",
+          "MER",
+          "INS",
+          "TEC",
+          "DIS"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/valoracion"
+      }
+    }
+  },
+  "$defs": {
+    "evidencia": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string"
+        },
+        "referencia": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "descripcion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fecha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tipo"
+      ]
+    },
+    "subvaloracion": {
+      "type": "object",
+      "required": [
+        "id_subindicador",
+        "estado",
+        "puntaje"
+      ],
+      "properties": {
+        "id_subindicador": {
+          "enum": [
+            "PAR.01",
+            "PAR.02",
+            "PAR.03",
+            "PAR.04",
+            "PAR.05",
+            "GOB.01",
+            "GOB.02",
+            "GOB.03",
+            "GOB.04",
+            "GOB.05",
+            "COM.01",
+            "COM.02",
+            "COM.03",
+            "COM.04",
+            "COM.05",
+            "JUS.01",
+            "JUS.02",
+            "JUS.03",
+            "JUS.04",
+            "JUS.05",
+            "CAP.01",
+            "CAP.02",
+            "CAP.03",
+            "CAP.04",
+            "CAP.05",
+            "VIA.01",
+            "VIA.02",
+            "VIA.03",
+            "VIA.04",
+            "VIA.05",
+            "ARR.01",
+            "ARR.02",
+            "ARR.03",
+            "ARR.04",
+            "ARR.05",
+            "SUP.01",
+            "SUP.02",
+            "SUP.03",
+            "SUP.04",
+            "SUP.05",
+            "MER.01",
+            "MER.02",
+            "MER.03",
+            "MER.04",
+            "MER.05",
+            "INS.01",
+            "INS.02",
+            "INS.03",
+            "INS.04",
+            "INS.05",
+            "TEC.01",
+            "TEC.02",
+            "TEC.03",
+            "TEC.04",
+            "TEC.05",
+            "DIS.01",
+            "DIS.02",
+            "DIS.03",
+            "DIS.04",
+            "DIS.05"
+          ]
+        },
+        "estado": {
+          "enum": [
+            "valorado",
+            "sin_evidencia",
+            "no_aplica"
+          ]
+        },
+        "puntaje": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "justificacion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidencias": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidencia"
+          }
+        },
+        "confianza": {
+          "enum": [
+            "alto",
+            "medio",
+            "bajo",
+            null
+          ]
+        },
+        "evaluador": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "situacion_evidencia": {
+          "enum": [
+            "suficiente",
+            "limitada",
+            "ausente",
+            "no_evaluada"
+          ],
+          "description": "Independiente de si se asignó o no un puntaje. El manual permite puntuar bajo con confianza baja cuando faltan registros que deberían existir, con justificación."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "estado": {
+                "enum": [
+                  "sin_evidencia",
+                  "no_aplica"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "puntaje": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "estado": {
+                "const": "valorado"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "puntaje": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "estado": {
+                "const": "no_aplica"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "justificacion"
+            ],
+            "properties": {
+              "justificacion": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "valoracion": {
+      "type": "object",
+      "required": [
+        "puntaje_consolidado",
+        "estado",
+        "metodo"
+      ],
+      "properties": {
+        "puntaje_consolidado": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estado": {
+          "enum": [
+            "valorado_preliminar",
+            "sin_datos",
+            "en_revision",
+            "validado"
+          ]
+        },
+        "metodo": {
+          "enum": [
+            "puntaje_suministrado",
+            "media_subindicadores",
+            "rubrica_global",
+            "pendiente"
+          ]
+        },
+        "justificacion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidencias": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidencia"
+          }
+        },
+        "confianza": {
+          "enum": [
+            "alto",
+            "medio",
+            "bajo",
+            null
+          ]
+        },
+        "evaluador": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fecha": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "observaciones": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cantidad_subindicadores_validos": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "subvaloraciones": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/subvaloracion"
+          }
+        },
+        "evaluaciones_individuales": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "evaluador": {
+                "type": "string"
+              },
+              "puntaje": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "justificacion": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "confianza": {
+                "enum": [
+                  "alto",
+                  "medio",
+                  "bajo",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "evaluador",
+              "puntaje"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
