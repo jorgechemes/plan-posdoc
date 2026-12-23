@@ -1,0 +1,89 @@
+/* Guía didáctica: estilos encapsulados, sin modificar los gráficos de evaluación. */
+#guia-doughnut{padding-top:5px;padding-bottom:24px}
+#guia-doughnut h2,#guia-doughnut h3{font-family:Lora,Georgia,serif;font-weight:400;color:var(--ink);line-height:1.16;margin:0}
+#guia-doughnut>h2{font-size:clamp(28px,3vw,38px)}
+#guia-doughnut h3{font-size:26px}
+#guia-doughnut p{margin:0}
+#guia-doughnut .intro{font-size:18px;max-width:950px;margin:12px 0 22px;color:var(--muted)}
+#guia-doughnut .diagram-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:34px;align-items:start;border-top:1px solid var(--line);padding-top:14px}
+#guia-doughnut .figure{margin:0;min-width:0}
+#guia-doughnut .figure svg{width:100%;height:auto;display:block;overflow:visible;font-family:Plex,Arial,sans-serif}
+#guia-doughnut .diagram-caption{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:13px;padding:9px 0 12px;border-top:1px solid var(--line)}
+#guia-doughnut .dot{width:9px;height:9px;display:block;border-radius:50%;background:var(--green);flex:0 0 9px;margin-top:6px}
+#guia-doughnut .instructions{padding-top:16px;border-left:1px solid var(--line);padding-left:27px}
+#guia-doughnut .legend{display:grid;gap:6px;margin:12px 0 20px}
+#guia-doughnut .legend button{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid transparent;border-bottom-color:var(--line);padding:10px 9px;background:none;cursor:pointer;border-radius:3px;line-height:1.25;font-size:15px}
+#guia-doughnut .legend button:hover,#guia-doughnut .legend button[aria-pressed=true]{background:var(--surface);border-color:#b2c5b8}
+#guia-doughnut .swatch{width:18px;height:18px;border-radius:2px;border:1px solid #1e38252b;flex:0 0 18px}
+#guia-doughnut .arrow{margin-left:auto;color:var(--muted);font-size:17px}
+#guia-doughnut .detail{min-height:270px;background:var(--surface);border-top:3px solid var(--green);padding:17px 20px 20px;outline:0}
+#guia-doughnut .detail-tag{color:var(--green);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:0 0 8px}
+#guia-doughnut .detail h3{font-size:25px;margin:0 0 12px}
+#guia-doughnut .detail p{font-size:15px;line-height:1.47;margin:0 0 12px}
+#guia-doughnut .detail .rule{font-weight:700;border-top:1px solid var(--line);padding-top:12px;color:var(--ink)}
+#guia-doughnut .detail .extra{margin:0;color:var(--muted)}
+#guia-doughnut .reset{padding:7px 0;background:none;border:0;border-bottom:1px solid var(--green);color:var(--green);cursor:pointer;font-size:14px;margin-top:11px}
+#guia-doughnut .steps{margin-top:35px;border-top:1px solid var(--line);padding-top:25px}
+#guia-doughnut .step-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:18px}
+#guia-doughnut .step{border-top:2px solid var(--green);padding-top:10px}
+#guia-doughnut .step h4{font-size:17px;margin:0 0 5px;color:var(--green);font-weight:700}
+#guia-doughnut .step p{font-size:14px;line-height:1.45}
+#guia-doughnut .footnote{margin-top:17px;color:var(--muted);font-size:13px;max-width:1100px}
+#guia-doughnut .guide{stroke:#839389;stroke-width:1.25;stroke-dasharray:5 6;fill:none;pointer-events:none;opacity:.72}
+#guia-doughnut .boundary{stroke:#285d46;stroke-width:2.6;pointer-events:none}
+#guia-doughnut .common-name{font-size:20px;font-weight:700;fill:#234b37;paint-order:stroke;stroke:#dcece0;stroke-width:4;stroke-linejoin:round;pointer-events:none}
+#guia-doughnut .capture-name{font-size:19px;font-weight:700;fill:#7e421d;paint-order:stroke;stroke:#fcf0e4;stroke-width:4;stroke-linejoin:round;pointer-events:none}
+#guia-doughnut .tick{font-size:15px;font-weight:700;paint-order:stroke;stroke:white;stroke-width:4;pointer-events:none}
+#guia-doughnut .region-label{font-size:18px;pointer-events:none}
+#guia-doughnut .region-sub{font-size:14px;pointer-events:none}
+#guia-doughnut .boundary-label{font-size:14px;font-weight:700}
+#guia-doughnut .center-kicker{font-size:12px;letter-spacing:.08em;font-weight:700;fill:var(--muted)}
+#guia-doughnut .center-main{font-size:20px;font-weight:700;fill:var(--green)}
+#guia-doughnut .selectable{cursor:pointer;outline:0}
+#guia-doughnut .selectable:hover .region-fill,#guia-doughnut .selectable:focus-visible .region-fill,#guia-doughnut .selectable[aria-pressed=true] .region-fill{stroke:#285d46;stroke-width:3.4;filter:brightness(.96)}
+#guia-doughnut .selectable[data-key=deficit]:hover .region-fill,#guia-doughnut .selectable[data-key=deficit][aria-pressed=true] .region-fill,#guia-doughnut .selectable[data-key=deficit]:focus-visible .region-fill{stroke:#a83f40;stroke-width:3.4;filter:brightness(.97)}
+#guia-doughnut .selectable.zone-emphasis .region-fill{stroke:#285d46;stroke-width:2.8;filter:brightness(.965)}
+#guia-doughnut .selectable.capture-emphasis .region-fill{stroke:#a6531e;stroke-width:2.8;filter:brightness(.97)}
+#guia-doughnut .mobile-dimension{display:none;font-size:14px;color:var(--ink);margin:0 0 15px}
+#guia-doughnut .mobile-dimension select{display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:3px;background:white;padding:9px;color:var(--ink);font:inherit}
+#guia-doughnut .direction{transition:opacity .15s}
+#guia-doughnut .direction.emphasis line{stroke-width:5}
+#guia-doughnut .legend button:focus-visible,#guia-doughnut .reset:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:905px){
+#guia-doughnut .diagram-grid{grid-template-columns:minmax(0,1fr)}
+#guia-doughnut .figure{max-width:770px;margin:auto}
+#guia-doughnut .instructions{border-left:0;padding-left:0;padding-top:0}
+#guia-doughnut .legend{grid-template-columns:1fr 1fr}
+#guia-doughnut .detail{min-height:0}
+#guia-doughnut .step-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+#guia-doughnut .mobile-dimension{display:block}
+}
+@media(max-width:530px){
+#guia-doughnut .intro{font-size:16px}
+#guia-doughnut .step-grid{grid-template-columns:1fr;gap:15px}
+#guia-doughnut .legend{grid-template-columns:1fr}
+#guia-doughnut .figure{margin-inline:-10px}
+#guia-doughnut .diagram-grid{gap:12px}
+#guia-doughnut .diagram-caption{padding-inline:10px}
+#guia-doughnut .detail{padding:15px}
+#guia-doughnut .steps{margin-top:27px}
+}
+@media(prefers-reduced-motion:reduce){
+#guia-doughnut .direction{transition:none}
+}
+#guia-doughnut .common-zone-label{font-family:Plex,Arial,sans-serif;fill:#154c34;font-size:18px;font-weight:700;letter-spacing:.035em;paint-order:stroke;stroke:#dcece0;stroke-width:4px;stroke-linejoin:round}
+#guia-doughnut .guide-common-heading:hover .common-zone-label,#guia-doughnut .guide-common-heading:focus-visible .common-zone-label,#guia-doughnut .guide-common-heading[aria-pressed=true] .common-zone-label{fill:#0b4228;stroke:#bcdcc4;stroke-width:6px;text-decoration:underline}
+#guia-doughnut .guide-invitation{display:flex;align-items:flex-start;gap:11px;background:#e7f0e8;border-left:4px solid var(--green);padding:14px 13px;margin:12px 0 14px;color:var(--ink)}
+#guia-doughnut .guide-invitation svg{flex:0 0 23px;margin-top:2px;color:var(--green)}
+#guia-doughnut .guide-invitation strong{display:block;font-size:16px;line-height:1.35;color:var(--green)}
+#guia-doughnut .guide-invitation span{display:block;font-size:14px;line-height:1.4;margin-top:5px}
+#guia-doughnut .legend button{font-weight:400}
+#guia-doughnut .legend button[aria-pressed=true]{font-weight:700}
+#guia-doughnut .reset{font-weight:400}
+#guia-doughnut .step h4{font-family:Plex,Arial,sans-serif}
+#guia-doughnut .footnote{margin-top:17px}
+@media(max-width:905px){#guia-doughnut .figure{width:100%}}
+
+#guia-doughnut .guide-research{margin:20px 0 5px;font-size:17px;color:var(--ink)}#guia-doughnut .guide-research p{margin:7px 0 0}
